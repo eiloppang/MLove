@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MLove · 로맨스 영화 사랑 유형 온톨로지 설명서</title>
+<meta name="description" content="John Alan Lee(1973)의 사랑의 색상환 이론에 기반한 로맨스 영화 등장인물 사랑 유형 OWL 온톨로지. N항 관계 Reification 패턴과 SKOS 분류체계로 설계.">
+<style>
+  :root{
+    --bg:#fdf6f7; --bg2:#fff; --ink:#2b2230; --muted:#7a6b78; --line:#f0dde2;
+    --rose:#d6457d; --rose-d:#b3245e; --rose-l:#fbe7ef; --plum:#7d3c8c;
+    --gold:#c8922b; --teal:#2c8d8d; --code-bg:#2b2230; --code-ink:#f6e9ee;
+    --shadow:0 6px 22px rgba(150,40,90,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;font-family:"Pretendard","Segoe UI",-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.7;font-size:16px;
+  }
+  a{color:var(--rose-d);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:"JetBrains Mono","SFMono-Regular",Consolas,monospace;font-size:.86em;
+    background:var(--rose-l);color:var(--rose-d);padding:.1em .4em;border-radius:5px}
+  .wrap{display:grid;grid-template-columns:248px 1fr;max-width:1280px;margin:0 auto;gap:0}
+
+  /* Sidebar */
+  aside{
+    position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+    padding:26px 18px;border-right:1px solid var(--line);background:var(--bg2);
+  }
+  aside .brand{font-weight:800;font-size:1.25rem;color:var(--rose-d);letter-spacing:-.5px;margin-bottom:2px}
+  aside .brand small{display:block;font-weight:500;font-size:.72rem;color:var(--muted);margin-top:4px;letter-spacing:0}
+  nav{margin-top:22px}
+  nav a{display:block;color:var(--ink);padding:6px 10px;border-radius:7px;font-size:.9rem;font-weight:500}
+  nav a:hover{background:var(--rose-l);text-decoration:none}
+  nav .grp{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+    margin:16px 0 6px 10px;font-weight:700}
+
+  /* Main */
+  main{padding:0 0 80px}
+  .hero{
+    background:linear-gradient(135deg,#d6457d 0%,#7d3c8c 100%);color:#fff;
+    padding:64px 56px 56px;position:relative;overflow:hidden;
+  }
+  .hero h1{font-size:2.5rem;margin:0 0 10px;letter-spacing:-1px;font-weight:800}
+  .hero p.lead{font-size:1.1rem;max-width:640px;opacity:.95;margin:0 0 22px}
+  .hero .hearts{position:absolute;inset:0;pointer-events:none;opacity:.16;font-size:2rem}
+  .hero .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);
+    padding:5px 12px;border-radius:20px;font-size:.8rem;font-weight:600;backdrop-filter:blur(4px)}
+
+  section{padding:40px 56px;border-bottom:1px solid var(--line)}
+  section h2{font-size:1.6rem;margin:0 0 6px;color:var(--rose-d);letter-spacing:-.5px;
+    display:flex;align-items:center;gap:10px}
+  section h2 .ic{font-size:1.3rem}
+  section .sub{color:var(--muted);margin:0 0 24px;font-size:.95rem}
+  section h3{font-size:1.15rem;margin:30px 0 10px;color:var(--plum)}
+
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+  .card h4{margin:0 0 6px;font-size:1rem}
+  .card p{margin:0;font-size:.9rem;color:var(--muted)}
+  .card .tag{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:6px;
+    background:var(--rose-l);color:var(--rose-d);margin-bottom:8px}
+
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin:10px 0;background:var(--bg2);
+    border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--rose-l);color:var(--rose-d);font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.03em}
+  tr:last-child td{border-bottom:none}
+  td code{white-space:nowrap}
+
+  pre{background:var(--code-bg);color:var(--code-ink);padding:18px 20px;border-radius:12px;
+    overflow-x:auto;font-size:.82rem;line-height:1.6;box-shadow:var(--shadow)}
+  pre code{background:none;color:inherit;padding:0;font-size:1em}
+  .kw{color:#ff9ec4}.at{color:#9ad7d7}.st{color:#e8c98a}.cm{color:#8a7d88;font-style:italic}
+
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:18px;
+    font-size:.82rem;font-weight:700;color:#fff;margin:3px}
+  .pill{display:inline-block;padding:2px 10px;border-radius:14px;font-size:.74rem;font-weight:700}
+  .pill.s{background:#ffe0e9;color:#b3245e}.pill.m{background:#fff0d6;color:#b07a13}.pill.w{background:#dff0ef;color:#1f6e6e}
+
+  /* color wheel */
+  .wheel{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+  .lovecard{border-radius:14px;padding:16px 18px;color:#fff;position:relative;overflow:hidden;min-height:120px;box-shadow:var(--shadow)}
+  .lovecard h4{margin:0;font-size:1.15rem;display:flex;justify-content:space-between;align-items:baseline}
+  .lovecard .gr{font-size:.74rem;opacity:.85;font-weight:600}
+  .lovecard p{margin:8px 0 0;font-size:.84rem;opacity:.95;color:#fff}
+  .lovecard .combo{margin-top:10px;font-size:.74rem;opacity:.9;font-weight:600}
+
+  .note{border-left:4px solid var(--rose);background:var(--rose-l);padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0;font-size:.9rem}
+  .note b{color:var(--rose-d)}
+  .quote{font-style:italic;color:var(--plum);border-left:3px solid var(--plum);padding-left:14px;margin:14px 0;font-size:.9rem}
+
+  footer{padding:34px 56px;text-align:center;color:var(--muted);font-size:.85rem}
+  .deploy{background:#fff8fb;border:1px dashed var(--rose);border-radius:12px;padding:18px 22px;margin-top:18px;font-size:.88rem}
+  .deploy code{background:#2b2230;color:#f6e9ee}
+
+  .mermaid-like{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
+    background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:var(--shadow)}
+  .node{padding:8px 14px;border-radius:10px;font-weight:700;font-size:.85rem;border:2px solid}
+  .node.cls{background:#fbe7ef;border-color:var(--rose);color:var(--rose-d)}
+  .node.jud{background:#f0e3f5;border-color:var(--plum);color:var(--plum)}
+  .node.con{background:#e2f0ef;border-color:var(--teal);color:#1f6e6e}
+  .arrow{color:var(--muted);font-weight:700;font-size:.8rem}
+
+  @media(max-width:920px){
+    .wrap{grid-template-columns:1fr}
+    aside{display:none}
+    .hero{padding:44px 24px}.hero h1{font-size:1.9rem}
+    section{padding:32px 24px}
+    .g2,.g3,.wheel{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside>
+    <div class="brand">♥ MLove<small>로맨스 영화 사랑 유형 온톨로지</small></div>
+    <nav>
+      <div class="grp">시작하기</div>
+      <a href="#overview">개요</a>
+      <a href="#principles">설계 원칙</a>
+      <a href="#model">데이터 모델</a>
+      <div class="grp">어휘 (Vocabulary)</div>
+      <a href="#classes">클래스</a>
+      <a href="#properties">속성</a>
+      <a href="#typology">사랑 유형 (Lee)</a>
+      <a href="#schemes">기타 분류체계</a>
+      <div class="grp">데이터 (Instances)</div>
+      <a href="#movies">영화 &amp; 인물</a>
+      <a href="#relationships">사랑 관계</a>
+      <a href="#multijudge">다중 판단 시연</a>
+      <div class="grp">부록</div>
+      <a href="#sparql">SPARQL 예시</a>
+      <a href="#deploy">배포 방법</a>
+      <a href="#references">참고문헌</a>
+    </nav>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main>
+    <div class="hero">
+      <div class="hearts">♥ ♡ ♥ ♡ ♥ ♡ ♥ ♡ ♥ ♡ ♥ ♡ ♥ ♡ ♥ ♡ ♥ ♡ ♥ ♡ ♥ ♡ ♥ ♡</div>
+      <h1>MLove 온톨로지 설명서</h1>
+      <p class="lead">로맨스 영화 속 등장인물의 사랑을 <b>John Alan Lee의 사랑의 색상환 이론</b>으로 유형화한 OWL 온톨로지.
+      사랑 관계 자체를 독립 개체로 모델링하는 <b>N항 관계(Reification)</b> 패턴과 <b>SKOS 분류체계</b>로 설계되었습니다.</p>
+      <div class="badges">
+        <span class="badge">OWL 2 · RDF/XML</span>
+        <span class="badge">SKOS 분류체계 6종</span>
+        <span class="badge">영화 3편 · 관계 11건</span>
+        <span class="badge">설계: 김가연</span>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section id="overview">
+      <h2><span class="ic">📖</span> 개요</h2>
+      <p class="sub">MLove(Movie + Love)는 로맨스 영화 등장인물 간의 사랑 관계를 유형화·구조화하는 온톨로지입니다.</p>
+      <p>네임스페이스는 <code>http://www.eiloppang.com/ontology/MLove#</code> 이며, 영화·인물 같은 일반 메타데이터는
+      자체 정의 대신 <code>schema.org</code>를 재사용하고, 분류 어휘는 <code>SKOS</code>로 표현합니다.
+      핵심 아이디어는 "사랑 유형은 <em>사람의 속성</em>이 아니라 <em>특정 관계의 속성</em>"이라는 Lee(1977)의 통찰을
+      그대로 데이터 구조로 옮긴 것입니다.</p>
+      <div class="grid g3">
+        <div class="card"><span class="tag">CLASSES</span><h4>4개 핵심 클래스</h4><p>RomanceMovie · Character · LoveRelationship · Judgment. 상속을 최소화한 평등한 구조.</p></div>
+        <div class="card"><span class="tag">SCHEMES</span><h4>6개 SKOS 분류체계</h4><p>사랑 유형(Lee) · Sternberg 삼각형 · MBTI · 강도 · 장르 · 관계 역할.</p></div>
+        <div class="card"><span class="tag">DATA</span><h4>3편의 영화</h4><p>Titanic(1997) · Casablanca(1942) · The Notebook(2004). 11개의 사랑 관계.</p></div>
+      </div>
+    </section>
+
+    <!-- PRINCIPLES -->
+    <section id="principles">
+      <h2><span class="ic">🧭</span> 설계 원칙</h2>
+      <p class="sub">이 온톨로지를 관통하는 5가지 설계 결정과 그 학술적 근거입니다.</p>
+
+      <h3>1. N항 관계 (Reification)</h3>
+      <p>"캐릭터의 사랑 유형"이 아니라 "캐릭터 <em>간 관계</em>의 사랑 유형"을 표현하기 위해, 사랑 관계 자체를
+      독립 개체 <code>LoveRelationship</code>으로 만들었습니다. 같은 두 인물 사이에도 방향(주체→대상)에 따라 별도의 관계가 존재합니다.</p>
+      <div class="quote">"A typology … is about a style of relationship, not about a personality or identity."<br>— Lee (1977), p.174</div>
+
+      <h3>2. 2차 Reification — 판단(Judgment) 분리</h3>
+      <p>사랑 유형은 객관적 사실이 아니라 <em>누가·어떤 이론으로 보았는가</em>에 따라 달라집니다. 그래서 유형 판정을
+      <code>Judgment</code> 노드로 한 번 더 분리하여, 한 관계에 <b>여러 이론</b>(Lee vs Sternberg)·<b>여러 해석자</b>의 판단이 공존할 수 있게 했습니다.</p>
+
+      <h3>3. 얕은 클래스, 깊은 SKOS</h3>
+      <p>클래스 계층(<code>rdfs:subClassOf</code>)을 최소화하고, 분류 위계는 <code>skos:broader</code> / <code>skos:related</code>로 표현합니다.
+      덕분에 분류 어휘를 바꾸거나 확장해도 클래스 구조는 그대로 유지됩니다.</p>
+
+      <h3>4. owl:sameAs 대신 skos:closeMatch</h3>
+      <p>외부 DB(DBpedia·Wikidata)와의 연결에 <code>owl:sameAs</code>를 쓰면 모든 속성이 양방향으로 추론되어
+      "거의 같지만 완전히 같지는 않은" 경우(리마스터판 구분, 해석 차이) 데이터가 오염됩니다.
+      그래서 속성 자동 복사가 없는 <code>skos:closeMatch</code>로 느슨하게 연결합니다.</p>
+      <div class="note"><b>근거:</b> Halpin et al. (2010), "When owl:sameAs Isn't the Same".</div>
+
+      <h3>5. 적용 범위 한계 — 부모-자식 관계 처리</h3>
+      <p>Lee/LAS의 유형론은 <em>낭만적·파트너 사랑</em>만 다룹니다(p.173: "I am not concerned with love of children").
+      따라서 부모-자식 관계는 사랑 자체를 <code>Storge</code>(어원적 familial love)로 두고, 자녀의 짝 선택에 개입하는
+      타산적 측면은 <code>hasRole = PragmaticIntervention</code>이라는 별도 역할로 분리했습니다.</p>
+    </section>
+
+    <!-- MODEL -->
+    <section id="model">
+      <h2><span class="ic">🗺️</span> 데이터 모델</h2>
+      <p class="sub">하나의 사랑 관계가 어떻게 표현되는지를 보여주는 핵심 구조입니다.</p>
+      <div class="mermaid-like">
+        <span class="node cls">Character<br><small>(주체)</small></span>
+        <span class="arrow">— hasSubject ←</span>
+        <span class="node cls">LoveRelationship</span>
+        <span class="arrow">→ hasObject —</span>
+        <span class="node cls">Character<br><small>(대상)</small></span>
+      </div>
+      <div class="mermaid-like" style="margin-top:14px">
+        <span class="node cls">LoveRelationship</span>
+        <span class="arrow">— hasJudgment →</span>
+        <span class="node jud">Judgment</span>
+        <span class="arrow">— judgesStyle →</span>
+        <span class="node con">사랑 유형<br><small>(SKOS Concept)</small></span>
+      </div>
+      <p style="margin-top:18px">관계 노드는 <b>구조적 사실</b>(주체·대상·역할)을 담고, 판단 노드는 <b>해석</b>(유형·강도·이론·판단자)을 담습니다.
+      이 분리가 "객관적 사실"과 "주관적 해석"을 데이터 차원에서 구별합니다.</p>
+    </section>
+
+    <!-- CLASSES -->
+    <section id="classes">
+      <h2><span class="ic">🧱</span> 클래스</h2>
+      <p class="sub">상속 관계 없는 4개의 평등한 클래스.</p>
+      <table>
+        <thead><tr><th>클래스</th><th>레이블</th><th>설명</th></tr></thead>
+        <tbody>
+          <tr><td><code>RomanceMovie</code></td><td>로맨스 영화</td><td><code>schema:Movie</code>의 하위 클래스. 추론기가 자동으로 schema:Movie로 인식하도록 <code>subClassOf</code>로 연결.</td></tr>
+          <tr><td><code>Character</code></td><td>등장인물</td><td>영화 속 허구적 인물. 관객이 의도·정신 상태를 귀속시키는 서사적 개체.</td></tr>
+          <tr><td><code>LoveRelationship</code></td><td>사랑 관계</td><td><b>[핵심]</b> 두 캐릭터 간 사랑 관계를 독립 개체로 모델링한 N항 관계 클래스.</td></tr>
+          <tr><td><code>Judgment</code></td><td>사랑 판단</td><td>한 관계에 대해 특정 이론·특정 해석자가 내린 하나의 분류 판단(2차 reification).</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- PROPERTIES -->
+    <section id="properties">
+      <h2><span class="ic">🔗</span> 속성</h2>
+      <p class="sub">관계를 잇는 Object Property들. (메타데이터는 <code>schema:name</code> 등 schema.org를 재사용)</p>
+      <table>
+        <thead><tr><th>속성</th><th>Domain → Range</th><th>의미</th></tr></thead>
+        <tbody>
+          <tr><td><code>hasCharacter</code></td><td>RomanceMovie → Character</td><td>영화의 등장인물</td></tr>
+          <tr><td><code>hasSubject</code></td><td>LoveRelationship → Character</td><td>사랑하는 쪽 (주체)</td></tr>
+          <tr><td><code>hasObject</code></td><td>LoveRelationship → Character</td><td>사랑받는 쪽 (대상)</td></tr>
+          <tr><td><code>hasRole</code></td><td>LoveRelationship → skos:Concept</td><td>관계 내 역할 (연적, 양보자 등)</td></tr>
+          <tr><td><code>hasJudgment</code></td><td>LoveRelationship → Judgment</td><td>관계가 가진 판단 (1:N)</td></tr>
+          <tr><td><code>judgesStyle</code></td><td>Judgment → skos:Concept</td><td>판단한 사랑 유형</td></tr>
+          <tr><td><code>usesScheme</code></td><td>Judgment → skos:ConceptScheme</td><td>사용한 이론(분류체계)</td></tr>
+          <tr><td><code>judgedBy</code></td><td>Judgment → (해석자)</td><td>판단을 내린 주체</td></tr>
+          <tr><td><code>hasDegree</code></td><td>Judgment → skos:Concept</td><td>사랑 강도 (Strong/Moderate/Weak)</td></tr>
+          <tr><td><code>hasMBTI</code></td><td>Character → skos:Concept</td><td>캐릭터 개인의 MBTI (관계 아님 → Character에 직접)</td></tr>
+          <tr><td><code>loves</code></td><td>Character → Character</td><td>단순 관계 탐색용 상위 속성</td></tr>
+          <tr><td><code>parentOf / childOf</code></td><td>Character → Character</td><td>부모-자식 (서로 <code>owl:inverseOf</code>)</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><b>설계 메모:</b> 짝사랑(unrequitedLove)은 별도 속성으로 두지 않습니다 — "A loves B ∧ ¬(B loves A)"로
+      <em>추론 가능</em>하므로 명시하면 데이터 무결성 리스크만 늘어납니다. 연적(Rival)도 같은 대상을 사랑하는 두 관계의 존재로 SPARQL 도출이 가능합니다.</p></div>
+    </section>
+
+    <!-- TYPOLOGY -->
+    <section id="typology">
+      <h2><span class="ic">🎨</span> 사랑 유형 — Lee의 색상환</h2>
+      <p class="sub">1차 유형 3개(Eros·Ludus·Storge)와 그 조합인 2차 유형 3개(Mania·Agape·Pragma).</p>
+      <div class="wheel">
+        <div class="lovecard" style="background:linear-gradient(135deg,#e6325f,#b3245e)">
+          <h4>Eros <span class="gr">1차 · 고강도</span></h4>
+          <p>열정적이고 외모를 중시하는 사랑. 첫눈에 반하는 강한 신체적·감정적 끌림.</p>
+        </div>
+        <div class="lovecard" style="background:linear-gradient(135deg,#f0a93b,#cf871d)">
+          <h4>Ludus <span class="gr">1차 · 저강도</span></h4>
+          <p>유희적이고 가벼운 사랑. 깊은 헌신보다 즐거움과 재미를 추구.</p>
+        </div>
+        <div class="lovecard" style="background:linear-gradient(135deg,#3aa7a7,#207878)">
+          <h4>Storge <span class="gr">1차 · 저강도</span></h4>
+          <p>우애적이고 점진적인 사랑. 오랜 친밀감과 신뢰에서 자라남.</p>
+        </div>
+        <div class="lovecard" style="background:linear-gradient(135deg,#9b3fb0,#73308a)">
+          <h4>Mania <span class="gr">2차 · 고강도</span></h4>
+          <p>집착적·소유적 사랑. 강렬한 감정과 불안정한 집착이 공존.</p>
+          <div class="combo">= Eros + Ludus</div>
+        </div>
+        <div class="lovecard" style="background:linear-gradient(135deg,#d6457d,#9b3fb0)">
+          <h4>Agape <span class="gr">2차 · 중강도</span></h4>
+          <p>이타적·희생적 사랑. 대가 없이 상대를 위하는 사랑.</p>
+          <div class="combo">= Eros + Storge</div>
+        </div>
+        <div class="lovecard" style="background:linear-gradient(135deg,#c89b2b,#207878)">
+          <h4>Pragma <span class="gr">2차 · 저강도</span></h4>
+          <p>실용적·조건적 사랑. 사회적 조건과 현실적 이점을 고려.</p>
+          <div class="combo">= Ludus + Storge</div>
+        </div>
+      </div>
+      <p style="margin-top:18px">SKOS 위계로 표현됩니다: 6개 유형이 <code>skos:broader</code>로 <code>PrimaryStyle</code> 또는 <code>SecondaryStyle</code>에 연결되고,
+      2차 유형이 어떤 1차 유형의 조합인지는 <code>skos:related</code>로 별도 표현됩니다.
+      각 판단의 강도는 Hendrick &amp; Hendrick(1986)의 정서 강도 위계를 참조점으로 삼습니다.</p>
+    </section>
+
+    <!-- SCHEMES -->
+    <section id="schemes">
+      <h2><span class="ic">📚</span> 기타 분류체계</h2>
+      <p class="sub">사랑 유형 외에 5개의 SKOS ConceptScheme가 함께 쓰입니다.</p>
+      <div class="grid g2">
+        <div class="card"><span class="tag">SternbergTypology</span><h4>스턴버그 삼각형 이론</h4>
+          <p>친밀감·열정·헌신 3요소의 조합. Lee와 독립된 두 번째 분류 렌즈로, 같은 관계를 다른 기준으로 분류. (Consummate Love, Romantic Love 등)</p></div>
+        <div class="card"><span class="tag">MBTITypology</span><h4>MBTI 성격 유형</h4>
+          <p>캐릭터 개인의 성격. 사랑 유형과 달리 관계가 아닌 개인 속성이므로 Character에 직접 연결. (ESFP, ISFP, ESTJ, ISTJ, ISTP, INFJ, ESFJ)</p></div>
+        <div class="card"><span class="tag">DegreeScale</span><h4>사랑 강도</h4>
+          <p><span class="pill s">Strong 강함</span> <span class="pill m">Moderate 보통</span> <span class="pill w">Weak 약함</span> — 수치 대신 범주형 Concept으로 표현.</p></div>
+        <div class="card"><span class="tag">GenreScheme</span><h4>장르</h4>
+          <p>Drama · Romance. 새 장르는 Concept 추가만으로 확장.</p></div>
+        <div class="card" style="grid-column:1/-1"><span class="tag">RelationshipRole</span><h4>관계 역할</h4>
+          <p>관계 안에서 캐릭터가 맡는 역할: <b>Rival</b>(연적) · <b>SelfSacrificingYielder</b>(자기희생적 양보자) ·
+          <b>PragmaticIntervention</b>(부모의 타산적 개입) · <b>FormerLover</b>(전 연인) · Matchmaker(중매자) · Confidant(조력자).
+          뒤 두 개는 향후 확장을 위해 어휘로만 정의됨.</p></div>
+      </div>
+    </section>
+
+    <!-- MOVIES -->
+    <section id="movies">
+      <h2><span class="ic">🎬</span> 영화 &amp; 인물</h2>
+      <p class="sub">3편의 로맨스 영화와 등장인물(MBTI 포함).</p>
+
+      <h3>Titanic (1997) · James Cameron</h3>
+      <table>
+        <thead><tr><th>인물</th><th>MBTI</th><th>비고</th></tr></thead>
+        <tbody>
+          <tr><td>Jack Dawson</td><td>ESFP</td><td>가난한 화가, Rose를 사랑</td></tr>
+          <tr><td>Rose DeWitt Bukater</td><td>ISFP</td><td>상류층 여성, Jack을 사랑</td></tr>
+          <tr><td>Cal Hockley</td><td>ESTJ</td><td>Rose의 약혼자 (연적)</td></tr>
+          <tr><td>Ruth DeWitt Bukater</td><td>ISTJ</td><td>Rose의 어머니</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Casablanca (1942) · Michael Curtiz</h3>
+      <table>
+        <thead><tr><th>인물</th><th>MBTI</th><th>비고</th></tr></thead>
+        <tbody>
+          <tr><td>Rick Blaine</td><td>ISTP</td><td>술집 주인, Ilsa의 옛 연인</td></tr>
+          <tr><td>Ilsa Lund</td><td>ISTJ</td><td>Rick·Victor 사이의 여성</td></tr>
+          <tr><td>Victor Laszlo</td><td>INFJ</td><td>Ilsa의 남편, 레지스탕스 지도자 (연적)</td></tr>
+        </tbody>
+      </table>
+
+      <h3>The Notebook (2004) · Nick Cassavetes</h3>
+      <table>
+        <thead><tr><th>인물</th><th>MBTI</th><th>비고</th></tr></thead>
+        <tbody>
+          <tr><td>Noah Calhoun</td><td>ISFP</td><td>평생 헌신하는 연인</td></tr>
+          <tr><td>Allie Hamilton</td><td>ESFJ</td><td>신분 차를 넘어 Noah를 사랑</td></tr>
+          <tr><td>Anne Hamilton</td><td>ESTJ</td><td>Allie의 어머니</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- RELATIONSHIPS -->
+    <section id="relationships">
+      <h2><span class="ic">💞</span> 사랑 관계 &amp; 판단</h2>
+      <p class="sub">11개 관계의 유형·강도·역할 판단 (판단자: 김가연, 이론: Lee 색상환).</p>
+      <table>
+        <thead><tr><th>주체 → 대상</th><th>영화</th><th>유형</th><th>강도</th><th>역할</th></tr></thead>
+        <tbody>
+          <tr><td>Jack → Rose</td><td>Titanic</td><td><span class="chip" style="background:#b3245e">Eros</span></td><td><span class="pill s">Strong</span></td><td>자기희생적 양보자</td></tr>
+          <tr><td>Rose → Jack</td><td>Titanic</td><td><span class="chip" style="background:#b3245e">Eros</span></td><td><span class="pill s">Strong</span></td><td>전 연인</td></tr>
+          <tr><td>Cal → Rose</td><td>Titanic</td><td><span class="chip" style="background:#73308a">Mania</span></td><td><span class="pill s">Strong</span></td><td>연적</td></tr>
+          <tr><td>Ruth → Rose</td><td>Titanic</td><td><span class="chip" style="background:#207878">Storge</span></td><td><span class="pill m">Moderate</span></td><td>타산적 개입</td></tr>
+          <tr><td>Ilsa → Rick</td><td>Casablanca</td><td><span class="chip" style="background:#b3245e">Eros</span></td><td><span class="pill s">Strong</span></td><td>전 연인</td></tr>
+          <tr><td>Ilsa → Victor</td><td>Casablanca</td><td><span class="chip" style="background:#207878">Storge</span></td><td><span class="pill m">Moderate</span></td><td>자기희생적 양보자</td></tr>
+          <tr><td>Victor → Ilsa</td><td>Casablanca</td><td><span class="chip" style="background:#207878">Storge</span></td><td><span class="pill m">Moderate</span></td><td>연적</td></tr>
+          <tr><td>Noah → Allie</td><td>The Notebook</td><td><span class="chip" style="background:#9b3fb0">Agape</span></td><td><span class="pill s">Strong</span></td><td>전 연인</td></tr>
+          <tr><td>Allie → Noah</td><td>The Notebook</td><td><span class="chip" style="background:#b3245e">Eros</span></td><td><span class="pill s">Strong</span></td><td>전 연인</td></tr>
+          <tr><td>Anne → Allie</td><td>The Notebook</td><td><span class="chip" style="background:#207878">Storge</span></td><td><span class="pill m">Moderate</span></td><td>타산적 개입</td></tr>
+          <tr><td><b>Rick → Ilsa</b></td><td>Casablanca</td><td><span class="chip" style="background:#9b3fb0">Agape</span> <small>외 2</small></td><td><span class="pill s">Strong</span></td><td>자기희생적 양보자</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><b>강도 판정 원칙:</b> 유형 평균이 아니라 영화 속 <em>행동의 발현 강도</em>로 판정합니다.
+      예) Noah의 Agape는 이론상 중강도지만, 365일 편지·치매 간호라는 극단적 헌신으로 <b>Strong</b>을 부여.</p></div>
+    </section>
+
+    <!-- MULTI JUDGE -->
+    <section id="multijudge">
+      <h2><span class="ic">🔬</span> 다중 판단 시연 — Rick → Ilsa</h2>
+      <p class="sub">2차 reification의 진가: 한 관계에 3개의 판단이 공존하며 "이론 대조군"과 "해석자 대조군"을 데이터로 보여줍니다.</p>
+      <table>
+        <thead><tr><th>판단</th><th>이론</th><th>판단자</th><th>결과</th><th>대조 포인트</th></tr></thead>
+        <tbody>
+          <tr><td>J1</td><td>Lee 색상환</td><td>Gayeon</td><td><span class="chip" style="background:#9b3fb0">Agape</span></td><td>기준 판단 (라스트신의 자기희생)</td></tr>
+          <tr><td>J2</td><td>Lee 색상환</td><td>가상 평론가</td><td><span class="chip" style="background:#73308a">Mania</span></td><td><b>해석자 대조군</b> — 같은 이론, 다른 해석자 → 다른 결론 (해석은 객관적 사실이 아님)</td></tr>
+          <tr><td>J3</td><td>Sternberg 삼각형</td><td>Gayeon</td><td><span class="chip" style="background:#c89b2b">Romantic Love</span></td><td><b>이론 대조군</b> — 같은 해석자, 다른 이론 → 다른 분류 (분류는 렌즈에 의존)</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:14px">이 노드는 구조적 사실(역할 1개) + 해석(판단 3개)을 함께 가진, 온톨로지에서 가장 풍부한 노드입니다.
+      "같은 사랑을 누가·어떤 이론으로 보았는가"가 데이터로 표현됩니다.</p>
+    </section>
+
+    <!-- SPARQL -->
+    <section id="sparql">
+      <h2><span class="ic">🔎</span> SPARQL 예시</h2>
+      <p class="sub">설계가 추론·질의를 어떻게 가능하게 하는지 보여주는 예시 쿼리.</p>
+
+      <h3>연적(Rival) 자동 도출 — 같은 대상을 사랑하는 두 관계</h3>
+      <pre><code><span class="kw">PREFIX</span> <span class="at">m:</span> <span class="st">&lt;http://www.eiloppang.com/ontology/MLove#&gt;</span>
+<span class="kw">SELECT</span> ?rival1 ?rival2 ?beloved <span class="kw">WHERE</span> {
+  ?r1 m:hasSubject ?rival1 ; m:hasObject ?beloved .
+  ?r2 m:hasSubject ?rival2 ; m:hasObject ?beloved .
+  <span class="kw">FILTER</span>(?rival1 != ?rival2)
+}</code></pre>
+
+      <h3>짝사랑 도출 — A는 사랑하지만 B는 아닌 경우</h3>
+      <pre><code><span class="kw">SELECT</span> ?a ?b <span class="kw">WHERE</span> {
+  ?a m:loves ?b .
+  <span class="kw">FILTER NOT EXISTS</span> { ?b m:loves ?a }
+}</code></pre>
+
+      <h3>한 관계의 모든 판단 비교 (이론·해석자 대조군)</h3>
+      <pre><code><span class="kw">SELECT</span> ?style ?scheme ?judge <span class="kw">WHERE</span> {
+  m:LoveRel_Rick_Ilsa m:hasJudgment ?j .
+  ?j m:judgesStyle ?style ; m:usesScheme ?scheme ; m:judgedBy ?judge .
+}</code></pre>
+    </section>
+
+    <!-- DEPLOY -->
+    <section id="deploy">
+      <h2><span class="ic">🚀</span> GitHub Pages 배포 방법</h2>
+      <p class="sub">이 <code>index.html</code> 한 파일이 곧 웹 설명서입니다. 아래 절차로 공개하세요.</p>
+      <div class="deploy">
+        <p><b>① 저장소에 푸시</b></p>
+        <pre><code>git add index.html "MLove_제출-김가연.owl"
+git commit -m "Add MLove ontology web manual"
+git push origin main</code></pre>
+        <p style="margin-top:14px"><b>② GitHub Pages 켜기</b></p>
+        <p>GitHub 저장소 → <b>Settings</b> → <b>Pages</b> → Source를 <code>Deploy from a branch</code>,
+        Branch를 <code>main</code> / <code>/(root)</code>로 설정 → Save.</p>
+        <p style="margin-top:14px"><b>③ 접속</b></p>
+        <p>몇 분 뒤 <code>https://&lt;사용자명&gt;.github.io/&lt;저장소명&gt;/</code> 에서 이 설명서가 공개됩니다.</p>
+      </div>
+      <div class="note"><b>팁:</b> 원본 OWL 파일도 같은 저장소에 두면, 설명서에서 직접 다운로드 링크를 걸 수 있습니다.
+      파일명에 한글·특수문자가 있으면 URL 인코딩이 필요할 수 있으니, 영문 파일명(예: <code>mlove.owl</code>)을 함께 두는 것도 방법입니다.</p></div>
+    </section>
+
+    <!-- REFERENCES -->
+    <section id="references">
+      <h2><span class="ic">📑</span> 참고문헌</h2>
+      <p class="sub">모든 사랑 유형 판단은 직관이 아니라 아래 학술적 토대에 근거합니다.</p>
+      <table>
+        <thead><tr><th>등급</th><th>출처</th></tr></thead>
+        <tbody>
+          <tr><td><b>1차</b> 이론 원전</td><td>Lee, J. A. (1973). <i>Colours of Love: An Exploration of the Ways of Loving</i>. New Press.</td></tr>
+          <tr><td><b>1차</b> 이론 원전</td><td>Lee, J. A. (1977). "A Typology of Styles of Loving". <i>Personality and Social Psychology Bulletin</i>, 3, 173–182.</td></tr>
+          <tr><td><b>1차</b> 측정 도구</td><td>Hendrick, C. &amp; Hendrick, S. (1986). "A Theory and Method of Love". <i>Journal of Personality and Social Psychology</i>, 50(2), 392–402. (Love Attitudes Scale)</td></tr>
+          <tr><td><b>1차</b> 대조 이론</td><td>Sternberg, R. J. (1986). "A Triangular Theory of Love". <i>Psychological Review</i>, 93(2), 119–135.</td></tr>
+          <tr><td>설계 근거</td><td>Halpin, H. et al. (2010). "When owl:sameAs Isn't the Same". <i>ISWC</i>.</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><b>출처 등급 원칙:</b> [1차]=이론·측정 원전, [2차]=동료심사 학술 출처, [3차]=교육용·대중 해설(방증으로만 사용).
+      판단의 견고함은 1차·2차로만 평가합니다.</p></div>
+    </section>
+
+    <footer>
+      <p>♥ <b>MLove</b> — 로맨스 영화 사랑 유형 온톨로지 · 설계 김가연 (Gayeon)<br>
+      네임스페이스 <code>http://www.eiloppang.com/ontology/MLove#</code> · OWL 2 / RDF·XML · SKOS<br>
+      이 페이지는 <code>MLove_제출-김가연.owl</code>로부터 생성된 웹 설명서입니다.</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

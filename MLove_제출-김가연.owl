@@ -1,0 +1,1027 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://www.eiloppang.com/ontology/MLove#"
+     xml:base="http://www.eiloppang.com/ontology/MLove"
+     xmlns:dc="http://purl.org/dc/elements/1.1/"
+     xmlns:dct="http://purl.org/dc/terms/"
+     xmlns:dbo="http://dbpedia.org/ontology/"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:foaf="http://xmlns.com/foaf/0.1/"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+     xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+     xmlns:schema="http://schema.org/"
+     xmlns:MLove="http://www.eiloppang.com/ontology/MLove#">
+
+    <owl:Ontology rdf:about="http://www.eiloppang.com/ontology/MLove">
+        <owl:imports rdf:resource="http://www.w3.org/2004/02/skos/core"/>
+        <rdfs:comment xml:lang="ko">로맨스 영화 등장인물의 사랑 유형 온톨로지. John Alan Lee(1973)의 사랑의 색상환 이론에 기반하여, 영화 속 캐릭터 간의 사랑 관계를 유형화하고 구조화한다. N항 관계(Reification) 패턴을 적용하여 사랑 관계 자체를 독립 개체로 모델링하였다.
+        
+        [외부 리소스 연결 정책]
+        Halpin et al.(2010) "When owl:sameAs Isn't the Same"의 문제의식에 따라, 외부 DB(DBpedia, Wikidata)와의 연결은 owl:sameAs 대신 skos:closeMatch를 사용한다. owl:sameAs는 대칭적·이행적이며 모든 속성을 양방향으로 추론하므로, 외부 DB의 정의가 본 온톨로지의 의도와 "거의 같지만 완전히 같지는 않은" 경우(예: 영화의 리마스터판/디렉터스컷 구분, 캐릭터에 대한 해석 차이) 데이터 오염 위험이 크다. skos:closeMatch는 "문맥상 교환 가능한 유사 개념"을 나타내어, 속성 자동 복사 없이 느슨하게 연결한다.
+
+        [사랑 유형 판단의 학술적 근거]
+        본 온톨로지의 모든 사랑 유형 판단(Judgment.judgesStyle / Judgment.hasDegree)은 직관이 아니라 다음 학술적 토대에 근거한다:
+        (1) 이론 원전 — John Alan Lee(1973), Colours of Love: An Exploration of the Ways of Loving, New Press; Lee(1977), "A Typology of Styles of Loving", Personality and Social Psychology Bulletin, 3, 173-182. 사랑을 1차 유형(Eros/Ludus/Storge)과 그 조합인 2차 유형(Mania=Eros+Ludus, Agape=Eros+Storge, Pragma=Ludus+Storge)으로 분류.
+        (2) 측정 도구 — Hendrick &amp; Hendrick(1986), "A Theory and Method of Love", Journal of Personality and Social Psychology, 50(2), 392-402. Lee의 6유형을 42문항(유형당 7문항) 자기보고 척도(Love Attitudes Scale, LAS)로 조작화. 각 인스턴스의 rdfs:comment에 해당 LAS 문항 번호로 근거를 명시한다.
+        (3) 정서 강도 위계 — Hendrick &amp; Hendrick(1986): Eros·Mania=고강도, Agape=중강도, Ludus·Storge·Pragma=저강도. hasDegree 판정의 이론적 참조점.
+
+        [적용 범위 한계 선언 및 부모-자식 관계 처리 — 중요]
+        Lee/LAS의 사랑 유형론은 명시적으로 *낭만적·파트너 사랑(romantic, partnered love)* 을 대상으로 한다. Lee(1977) p.173은 "I am interested in only those forms of love involved in intimate adult affiliation … I am not concerned with love of God, love of children, or love of country"라고 적용 범위를 명시한다. 따라서 본 온톨로지의 부모-자식 관계 2건은 다음과 같이 재구조되었다(초기 판단 Pragma에서 변경, 확정):
+        - LoveRel_Ruth_Rose, LoveRel_Anne_Allie: judgesStyle=Storge(Lee 1977 p.175의 어원적 familial love 정의에 직접 근거하여 부모-자식 사랑의 기본형으로 부여; LAS 연인 척도를 사용하지 않으므로 적용 범위 문제 회피), hasRole=PragmaticIntervention(Lee 1977 p.180이 직접 기술한 "부모가 자녀의 짝 선택에 보이는 pragmatic lovestyle"을 관계 내 역할로 분리).
+        이 재구조는 사랑 자체(Storge)와 타산적 개입(role)을 분리함으로써, p.173과 p.180의 긴장을 해소하고 정보 손실 없이 두 측면을 모두 표현한다. 교수님 피드백 "rivals는 독립 관계가 아니라 role" 패턴과 동일한 설계.
+
+        [사랑 유형의 시간적 진화 — 원전 근거]
+        Lee(1977) p.174: "a given relationship may evolve, over a period of time, from attitudes and behaviour typical of one species of loving, to those of another - from mania to storge, for example." 즉 사랑 유형은 시간에 따라 한 유형에서 다른 유형으로 진화할 수 있다. 본 온톨로지의 Judgment_Rick_Ilsa, Judgment_Noah_Allie는 "초기 Eros → 후기 Agape"의 진화를 인지하고 영화 전체 대표 유형으로 Agape를 선택하였으며, 이는 Lee가 직접 진술한 진화 가능성에 부합한다(시간축 표현은 추후 시계열 모델 과제).
+
+        [Reification 설계의 이론적 정당성 — 원전 근거]
+        Lee(1977) p.174: "a typology … is about an empirically manifested social style … It is about a style of relationship, not about a personality or identity. It is about a particular relationship, not necessarily all of the intimate adult affiliations in which this person engages." 즉 사랑 유형은 사람(Character)의 속성이 아니라 *특정 관계*의 속성이다. 본 온톨로지가 사랑 유형을 Character가 아닌 관계 차원(LoveRelationship에 대한 Judgment.judgesStyle)에 귀속시킨 핵심 설계 결정은 Lee 본인의 이론적 진술과 정확히 일치한다.
+
+        [3차 유형을 다루지 않는 근거]
+        Lee(1977)는 1차 유형 3개(Eros/Ludus/Storge)와 2차 유형 6개 중 단순 3개(Mania=Eros+Ludus, Agape=Storge+Eros, Pragma=Ludus+Storge)만 본문에서 다루며, 나머지 2차(ludic eros, storgic eros, storgic ludus)와 3차(manic storge, manic ludus, manic eros 등)는 이름만 언급하고 "this structure is too complex to outline here, and not essential to our purpose"(p.174)라며 생략한다. 또한 근거 척도인 Hendrick &amp; Hendrick(1986) LAS는 6유형만 측정하며 3차 유형 측정 문항이 없다. 따라서 본 온톨로지가 2차까지만 사용하는 것은 (1) Lee 본인이 분석 목적상 충분하다고 한 범위이며 (2) 측정 도구가 존재하는 범위라는 이중 근거에서 정당하다.
+
+        [출처 등급 원칙]
+        각 LoveRelationship comment의 근거는 출처 신뢰도에 따라 등급을 명시한다. [1차]=이론·측정 원전(Lee 1973/1977 원문, Hendrick &amp; Hendrick 1986 LAS — Fetzer 공식 척도 문서와 Lumen 대학교재로 교차검증 완료). [2차]=원전을 인용하는 동료심사 학술 출처. [3차]=원전을 인용하나 동료심사를 거치지 않은 교육용·대중 해설(이론 해설 블로그 등)로, 방증으로만 사용하며 단독으로 판단의 견고함을 뒷받침하지 않는다. 판단의 견고함은 1차·2차로만 평가한다.
+
+        [분류 계층 설계 원칙 — 얕은 클래스, 깊은 SKOS]
+        본 온톨로지는 클래스 계층(rdfs:subClassOf)을 최소화하고 분류 위계를 SKOS Concept 위계(skos:broader/topConceptOf)로 표현한다. 클래스는 RomanceMovie, Character, LoveRelationship 3개로 평등하며 상속 관계가 없다. 대신 LoveTypology 분류체계 안에서 Lee(1977) p.174의 1차/2차 구분이 PrimaryStyle·SecondaryStyle 두 상위 Concept으로 명시되고, 6개 사랑 유형이 skos:broader로 각각 둘 중 하나에 연결된다. 또한 2차 유형이 어떤 1차 유형들의 조합인지는 skos:related로 별도 표현된다(예: Mania skos:broader SecondaryStyle, Mania skos:related Eros·Ludus). 이 설계는 reification으로 관계를 클래스화하는 본 온톨로지의 핵심 결정(LoveRelationship)과 일관되며, 분류 어휘의 변경·확장이 클래스 구조 변경 없이 가능하다는 실용적 이점도 있다.</rdfs:comment>
+        <rdfs:label xml:lang="ko">MLove: 로맨스 영화 사랑 유형 온톨로지</rdfs:label>
+    </owl:Ontology>
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Classes
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+
+    <!-- 로맨스 영화 클래스. schema:Movie의 하위 클래스로 명시하여, MLove:RomanceMovie 인스턴스가
+         자동으로 schema:Movie로도 추론되도록 한다. 이를 통해 schema.org 기반 외부 데이터/도구와
+         자연스럽게 호환된다. -->
+    <owl:Class rdf:about="http://www.eiloppang.com/ontology/MLove#RomanceMovie">
+        <rdfs:subClassOf rdf:resource="http://schema.org/Movie"/>
+        <rdfs:label xml:lang="ko">로맨스 영화</rdfs:label>
+        <rdfs:label xml:lang="en">Romance Movie</rdfs:label>
+        <rdfs:comment xml:lang="ko">schema:Movie의 하위 클래스. 로맨스 장르 영화에 특화되어, 등장인물 간 사랑 관계 분석을 위한 도메인 속성을 갖는다. seeAlso(느슨한 참조)가 아닌 subClassOf(논리적 포함)로 연결하여, 추론기가 RomanceMovie 인스턴스를 schema:Movie로도 인식하도록 하였다.</rdfs:comment>
+    </owl:Class>
+
+    <!-- 등장인물 클래스. dbpedia의 FictionalCharacter와 같은 개념. 
+         GOLEM 온톨로지에서는 CIDOC CRM E89_Propositional_Object의 하위 클래스로,
+         DOLCE의 agentive-social-object와 정렬하여 캐릭터를 모델링하였다. -->
+    <owl:Class rdf:about="http://www.eiloppang.com/ontology/MLove#Character">
+        <rdfs:label xml:lang="ko">등장인물</rdfs:label>
+        <rdfs:comment xml:lang="ko">영화 속 허구적 등장인물을 나타내는 클래스. 물리적으로 실재하지 않지만, 독자/관객이 의도와 정신 상태를 귀속시키는 서사적 개체이다.</rdfs:comment>
+        <rdfs:seeAlso rdf:resource="http://dbpedia.org/ontology/FictionalCharacter"/>
+    </owl:Class>
+
+
+
+    <!-- [핵심] 사랑 관계 클래스 — N항 관계(Reification) 패턴 적용.
+         기존에는 Character에 hasLoveStyle을 직접 연결했으나, 이는 "캐릭터의 사랑 유형"이지
+         "캐릭터 간 관계의 사랑 유형"이 아니라는 문제가 있었다.
+         사랑 관계 자체를 독립 개체(Individual)로 만들어, 관계에 유형/정도/판단자/역할 등의
+         속성을 부여할 수 있도록 하였다.
+         GOLEM 온톨로지의 G4_Social_Relationship 모듈과 같은 접근법이다. -->
+    <owl:Class rdf:about="http://www.eiloppang.com/ontology/MLove#LoveRelationship">
+        <rdfs:label xml:lang="ko">사랑 관계</rdfs:label>
+        <rdfs:comment xml:lang="ko">두 캐릭터 간의 사랑 관계를 나타내는 N항 관계 클래스. 관계 자체를 독립 개체로 모델링(Reification)하여 사랑 유형, 정도, 판단자, 역할 등의 속성을 부여할 수 있다. 동일한 두 캐릭터 간에도 판단자나 유형이 다른 복수의 LoveRelationship 인스턴스가 존재할 수 있다.</rdfs:comment>
+    </owl:Class>
+
+    <!-- ===== 2차 reification: Judgment ===== -->
+    <!-- v1.0 설계는 사랑 유형(hasLoveStyle)·판단자(hasJudge)를 LoveRelationship에 직접 부여하여,
+         한 관계에 하나의 유형·하나의 판단만 담을 수 있었다. v2.0은 '판단(Judgment)'을
+         별도의 2차 reified 노드로 분리하여, 같은 관계에 대해 (가) 여러 이론(scheme)으로 분류한 판단과
+         (나) 여러 해석자(judge)가 내린 판단이 공존할 수 있게 한다. 11개 LoveRelationship 전체가
+         이 구조로 이행되었으며(관계당 기본 판단 1개), Rick→Ilsa는 대조군 시연을 위해 판단 3개를 갖는다. -->
+    <owl:Class rdf:about="http://www.eiloppang.com/ontology/MLove#Judgment">
+        <rdfs:label xml:lang="ko">사랑 판단</rdfs:label>
+        <rdfs:comment xml:lang="ko">한 사랑 관계(LoveRelationship)에 대해 특정 이론(usesScheme)에 근거하여 특정 해석자(judgedBy)가 내린 하나의 분류 판단을 나타내는 2차 reification 클래스. 하나의 관계는 여러 Judgment를 가질 수 있으며, 각 Judgment는 사랑 유형(judgesStyle)·이론(usesScheme)·판단자(judgedBy)를 함께 담는다. 이를 통해 '같은 사랑을 누가/어떤 이론으로 보았는가'의 대조군이 데이터로 표현된다.</rdfs:comment>
+    </owl:Class>
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Object Properties
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+
+    <!-- ===== 영화 관련 ===== -->
+
+    <owl:ObjectProperty rdf:about="http://www.eiloppang.com/ontology/MLove#hasCharacter">
+        <rdfs:domain rdf:resource="http://www.eiloppang.com/ontology/MLove#RomanceMovie"/>
+        <rdfs:range rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <rdfs:label xml:lang="ko">영화 A는 등장인물로 캐릭터 B를 갖는다.</rdfs:label>
+        <rdfs:comment xml:lang="ko">영화에 등장하는 캐릭터를 연결하는 속성.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- ===== LoveRelationship 관련 (N항 관계 핵심) ===== -->
+
+    <!-- 사랑 관계의 주어: 사랑하는 쪽 -->
+    <owl:ObjectProperty rdf:about="http://www.eiloppang.com/ontology/MLove#hasSubject">
+        <rdfs:domain rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveRelationship"/>
+        <rdfs:range rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <rdfs:label xml:lang="ko">주어 (사랑하는 쪽)</rdfs:label>
+        <rdfs:comment xml:lang="ko">사랑 관계에서 사랑하는 쪽의 캐릭터. "A ← 주어 ← 사랑판단001"에 해당.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- 사랑 관계의 목적어: 사랑받는 쪽 -->
+    <owl:ObjectProperty rdf:about="http://www.eiloppang.com/ontology/MLove#hasObject">
+        <rdfs:domain rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveRelationship"/>
+        <rdfs:range rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <rdfs:label xml:lang="ko">목적어 (사랑받는 쪽)</rdfs:label>
+        <rdfs:comment xml:lang="ko">사랑 관계에서 사랑받는 쪽의 캐릭터. "사랑판단001 → 목적어 → B"에 해당.</rdfs:comment>
+    </owl:ObjectProperty>
+
+
+    <!-- 사랑의 정도 -->
+	<!-- LoveRelationship에 강도를 부여한다.여기서는 skos:Concept로 storng/moderate/weak로 나누어서 관리를 하고 있다. hasLoveType랑 같이 쓰이면서 어떤 종류의 사랑인지 + 얼마나 강한지 동시에 적을 수 있다. -->
+    <owl:ObjectProperty rdf:about="http://www.eiloppang.com/ontology/MLove#hasDegree">
+        <rdfs:domain rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="ko">정도</rdfs:label>
+        <rdfs:comment xml:lang="ko">사랑 강도(Strong, Moderate, Weak). v2.0에서 강도는 관계의 객관적 속성이 아니라 판단의 일부이므로 domain을 LoveRelationship에서 Judgment로 이전하였다. 수치 대신 범주형 SKOS Concept으로 표현한다.</rdfs:comment>
+    </owl:ObjectProperty>
+
+
+    <!-- ===== Judgment 관련 속성 4종 ===== -->
+    <!-- 관계 → 판단: 한 관계가 여러 판단을 가질 수 있다 -->
+    <owl:ObjectProperty rdf:about="http://www.eiloppang.com/ontology/MLove#hasJudgment">
+        <rdfs:domain rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveRelationship"/>
+        <rdfs:range rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <rdfs:label xml:lang="ko">판단을 가짐</rdfs:label>
+        <rdfs:comment xml:lang="ko">한 사랑 관계가 가지는 분류 판단. 같은 관계에 대해 여러 이론·여러 해석자의 판단이 공존할 수 있도록, 관계와 판단을 1:N으로 연결한다.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- 판단 → 사랑 유형 (어떤 이론의 Concept이든 가리킬 수 있음) -->
+    <owl:ObjectProperty rdf:about="http://www.eiloppang.com/ontology/MLove#judgesStyle">
+        <rdfs:domain rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="ko">판단한 사랑 유형</rdfs:label>
+        <rdfs:comment xml:lang="ko">이 판단이 부여한 사랑 유형 Concept. LoveTypology(Lee)든 SternbergTypology든, 어느 분류체계의 Concept이든 가리킬 수 있다. 이 유연성이 '여러 이론으로 같은 사랑을 분류'하는 것을 가능케 한다.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- 판단 → 사용 이론(분류체계) -->
+    <owl:ObjectProperty rdf:about="http://www.eiloppang.com/ontology/MLove#usesScheme">
+        <rdfs:domain rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+        <rdfs:label xml:lang="ko">사용한 분류체계</rdfs:label>
+        <rdfs:comment xml:lang="ko">이 판단이 근거한 이론(분류체계). 예: LoveTypology(Lee 1977), SternbergTypology(Sternberg 1986). 같은 관계에 대한 두 판단이 서로 다른 scheme을 쓰면 '이론 대조군'이 된다.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- 판단 → 판단자 -->
+    <owl:ObjectProperty rdf:about="http://www.eiloppang.com/ontology/MLove#judgedBy">
+        <rdfs:domain rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <rdfs:label xml:lang="ko">판단 주체</rdfs:label>
+        <rdfs:comment xml:lang="ko">이 판단을 내린 해석자. 같은 관계·같은 이론에 대한 두 판단이 서로 다른 judgedBy를 가지면 '해석자 대조군'이 된다(예: Gayeon은 Agape, 다른 평론가는 Mania).</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- 관계 내 역할: 연적(Rival) 등 -->
+	<!-- 추가할 수 있는 것들: 중매해주는 사람 / 유혹하는 사람 / 전연인 / 희생자 등 -->
+    <owl:ObjectProperty rdf:about="http://www.eiloppang.com/ontology/MLove#hasRole">
+        <rdfs:domain rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveRelationship"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="ko">관계 내 역할</rdfs:label>
+        <rdfs:comment xml:lang="ko">사랑 관계 안에서 캐릭터가 맡는 역할(Rival 등). 교수님 피드백: "rivals는 독립적 관계가 아니라 role이다." GOLEM의 G6_Relationship_Role과 같은 접근법.</rdfs:comment>
+    </owl:ObjectProperty>
+
+
+    <!-- ===== 캐릭터 관련 ===== -->
+
+    <!-- MBTI는 캐릭터 개인의 성격 유형이므로 Character에 직접 연결 유지. -->
+    <owl:ObjectProperty rdf:about="http://www.eiloppang.com/ontology/MLove#hasMBTI">
+        <rdfs:domain rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="ko">MBTI 유형</rdfs:label>
+        <rdfs:comment xml:lang="ko">캐릭터의 MBTI 성격 유형. 사랑 유형과 달리 MBTI는 관계가 아닌 개인의 속성이므로 Character에 직접 연결한다.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- loves: 사랑하다 (상위 관계 property). N항 관계와 병행 사용. -->
+    <owl:ObjectProperty rdf:about="http://www.eiloppang.com/ontology/MLove#loves">
+        <rdfs:domain rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <rdfs:range rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <rdfs:label xml:lang="ko">사랑하다</rdfs:label>
+        <rdfs:comment xml:lang="ko">캐릭터 간 사랑 관계를 나타내는 상위 속성. LoveRelationship의 N항 관계와 병행하여 단순 관계 탐색용으로 유지한다.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- unrequitedLove(짝사랑)는 별도 속성으로 정의하지 않는다.
+         교수님 피드백: "추론 가능한데 왜 명시?" — 짝사랑은 정의상 "A loves B이고 ¬(B loves A)"이므로
+         SPARQL의 FILTER NOT EXISTS 또는 SWRL 규칙으로 도출되어야 하며, 명시 속성은 데이터 무결성
+         리스크만 늘린다(둘 다 사랑하는 관계가 unrequitedLove로 잘못 적힐 가능성). -->
+
+    <!-- parentOf / childOf: 역관계(inverse) 설정.
+         "부모 자식 관계 인버스" -->
+    <owl:ObjectProperty rdf:about="http://www.eiloppang.com/ontology/MLove#parentOf">
+        <owl:inverseOf rdf:resource="http://www.eiloppang.com/ontology/MLove#childOf"/>
+        <rdfs:domain rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <rdfs:range rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <rdfs:label xml:lang="ko">~의 부모이다</rdfs:label>
+        <rdfs:comment xml:lang="ko">부모-자식 관계. childOf의 역관계(inverse). Ruth → parentOf → Rose이면 자동으로 Rose → childOf → Ruth가 추론된다.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.eiloppang.com/ontology/MLove#childOf">
+        <owl:inverseOf rdf:resource="http://www.eiloppang.com/ontology/MLove#parentOf"/>
+        <rdfs:domain rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <rdfs:range rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <rdfs:label xml:lang="ko">~의 자녀이다</rdfs:label>
+        <rdfs:comment xml:lang="ko">자녀-부모 관계. parentOf의 역관계(inverse).</rdfs:comment>
+    </owl:ObjectProperty>
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Data Properties
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+
+    <!-- ===== Datatype/Object Properties: schema.org 재사용 =====
+         교수님 피드백: "영화 제목, 캐릭터 이름, 개봉일, 장르 같은 일반적 메타데이터는 자체 정의하지 말고
+         schema.org에서 끌어와라." 따라서 다음 자체 속성들을 모두 삭제하고 schema.org 속성으로 대체:
+           movieTitle    → schema:name
+           characterName → schema:name
+           releaseDate   → schema:datePublished
+           genre         → schema:genre
+         이렇게 하면 외부 schema.org 데이터와 자동 호환되며, 중복 정의로 인한 데이터 분기를 막는다. -->
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Individuals: SKOS ConceptSchemes
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+
+    <!-- ===== 사랑 유형 분류체계 (LoveTypology) ===== -->
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#LoveTypology">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+        <rdfs:label xml:lang="ko">사랑 유형 분류체계</rdfs:label>
+        <rdfs:label xml:lang="en">Love Typology</rdfs:label>
+        <rdfs:comment xml:lang="ko">John Alan Lee(1973)의 사랑의 색상환(Colour Wheel Theory of Love)에 기반한 사랑 유형 분류체계. Lee 원전의 1차/2차 구분을 SKOS 위계로 표현하기 위해 PrimaryStyle과 SecondaryStyle을 상위 개념으로 두고, 6개 유형이 각각 skos:broader로 둘 중 하나에 연결된다. 2차 유형이 어떤 1차 유형들의 조합인지는 별도의 skos:related 관계로 표현된다.</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- 상위 분류: 1차/2차 위계 (Lee 원전 p.174 근거) -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#PrimaryStyle">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <skos:topConceptOf rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <skos:prefLabel xml:lang="ko">1차 유형</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Primary Style</skos:prefLabel>
+        <skos:definition xml:lang="ko">Lee(1977) p.174의 색상환에서 다른 유형의 조합으로 환원되지 않는 기본 유형. Eros, Ludus, Storge 3개로 구성된다.</skos:definition>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#SecondaryStyle">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <skos:topConceptOf rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <skos:prefLabel xml:lang="ko">2차 유형</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Secondary Style</skos:prefLabel>
+        <skos:definition xml:lang="ko">Lee(1977) p.174에서 1차 유형들의 조합으로 설명되는 유형. Mania(=Eros+Ludus), Agape(=Storge+Eros), Pragma(=Ludus+Storge) 3개로 구성된다. 각 2차 유형은 skos:broader로 SecondaryStyle에 연결되고, 어떤 1차 유형들의 조합인지는 skos:related로 표현된다.</skos:definition>
+    </owl:NamedIndividual>
+
+    <!-- 1차 유형 -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Eros">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <skos:broader rdf:resource="http://www.eiloppang.com/ontology/MLove#PrimaryStyle"/>
+        <skos:prefLabel xml:lang="en">Eros</skos:prefLabel>
+        <skos:prefLabel xml:lang="ko">에로스</skos:prefLabel>
+        <skos:definition xml:lang="ko">열정적이고 외모를 중시하는 사랑. 강한 신체적·감정적 끌림이 특징이다.</skos:definition>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Ludus">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <skos:broader rdf:resource="http://www.eiloppang.com/ontology/MLove#PrimaryStyle"/>
+        <skos:prefLabel xml:lang="en">Ludus</skos:prefLabel>
+        <skos:prefLabel xml:lang="ko">루두스</skos:prefLabel>
+        <skos:definition xml:lang="ko">유희적이고 가벼운 사랑. 깊은 헌신보다 즐거움과 재미를 추구한다.</skos:definition>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Storge">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <skos:broader rdf:resource="http://www.eiloppang.com/ontology/MLove#PrimaryStyle"/>
+        <skos:prefLabel xml:lang="en">Storge</skos:prefLabel>
+        <skos:prefLabel xml:lang="ko">스토르게</skos:prefLabel>
+        <skos:definition xml:lang="ko">우애적이고 점진적인 사랑. 오랜 친밀감과 신뢰에서 자연스럽게 발전하는 사랑이다.</skos:definition>
+    </owl:NamedIndividual>
+
+    <!-- 2차 유형 -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Mania">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <skos:broader rdf:resource="http://www.eiloppang.com/ontology/MLove#SecondaryStyle"/>
+        <skos:prefLabel xml:lang="en">Mania</skos:prefLabel>
+        <skos:prefLabel xml:lang="ko">마니아</skos:prefLabel>
+        <skos:definition xml:lang="ko">집착적이고 소유적인 사랑. Eros(열정)와 Ludus(유희)의 조합으로, 강렬한 감정과 불안정한 집착이 공존한다.</skos:definition>
+        <skos:related rdf:resource="http://www.eiloppang.com/ontology/MLove#Eros"/>
+        <skos:related rdf:resource="http://www.eiloppang.com/ontology/MLove#Ludus"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Agape">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <skos:broader rdf:resource="http://www.eiloppang.com/ontology/MLove#SecondaryStyle"/>
+        <skos:prefLabel xml:lang="en">Agape</skos:prefLabel>
+        <skos:prefLabel xml:lang="ko">아가페</skos:prefLabel>
+        <skos:definition xml:lang="ko">이타적이고 희생적인 사랑. Eros(열정)와 Storge(우애)의 조합으로, 대가 없이 상대를 위하는 사랑이다.</skos:definition>
+        <skos:related rdf:resource="http://www.eiloppang.com/ontology/MLove#Eros"/>
+        <skos:related rdf:resource="http://www.eiloppang.com/ontology/MLove#Storge"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Pragma">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <skos:broader rdf:resource="http://www.eiloppang.com/ontology/MLove#SecondaryStyle"/>
+        <skos:prefLabel xml:lang="en">Pragma</skos:prefLabel>
+        <skos:prefLabel xml:lang="ko">프라그마</skos:prefLabel>
+        <skos:definition xml:lang="ko">실용적이고 조건적인 사랑. Ludus(유희)와 Storge(우애)의 조합으로, 사회적 조건과 현실적 이점을 고려하는 사랑이다.</skos:definition>
+        <skos:related rdf:resource="http://www.eiloppang.com/ontology/MLove#Ludus"/>
+        <skos:related rdf:resource="http://www.eiloppang.com/ontology/MLove#Storge"/>
+    </owl:NamedIndividual>
+
+
+    <!-- ===== MBTI 유형 분류체계 (MBTITypology) ===== -->
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#MBTITypology">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+        <rdfs:label xml:lang="ko">MBTI 유형 분류체계</rdfs:label>
+        <rdfs:label xml:lang="en">MBTI Typology</rdfs:label>
+        <rdfs:comment xml:lang="ko">Myers-Briggs Type Indicator 성격 유형 분류체계. 시범 적용 대상(Titanic)에 필요한 유형만 인스턴스로 생성하였다.</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#ESFP">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#MBTITypology"/>
+        <skos:prefLabel xml:lang="en">ESFP</skos:prefLabel>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#ISFP">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#MBTITypology"/>
+        <skos:prefLabel xml:lang="en">ISFP</skos:prefLabel>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#ESTJ">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#MBTITypology"/>
+        <skos:prefLabel xml:lang="en">ESTJ</skos:prefLabel>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#ISTJ">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#MBTITypology"/>
+        <skos:prefLabel xml:lang="en">ISTJ</skos:prefLabel>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#ISTP">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#MBTITypology"/>
+        <skos:prefLabel xml:lang="en">ISTP</skos:prefLabel>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#INFJ">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#MBTITypology"/>
+        <skos:prefLabel xml:lang="en">INFJ</skos:prefLabel>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#ESFJ">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#MBTITypology"/>
+        <skos:prefLabel xml:lang="en">ESFJ</skos:prefLabel>
+    </owl:NamedIndividual>
+
+
+    <!-- ===== 정도 분류체계 (DegreeScale) ===== -->
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#DegreeScale">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+        <rdfs:label xml:lang="ko">사랑 강도 분류체계</rdfs:label>
+        <rdfs:label xml:lang="en">Degree Scale</rdfs:label>
+        <rdfs:comment xml:lang="ko">사랑 유형의 강도를 범주형으로 표현하기 위한 분류체계.</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Strong">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#DegreeScale"/>
+        <skos:prefLabel xml:lang="ko">강함</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Strong</skos:prefLabel>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Moderate">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#DegreeScale"/>
+        <skos:prefLabel xml:lang="ko">보통</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Moderate</skos:prefLabel>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Weak">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#DegreeScale"/>
+        <skos:prefLabel xml:lang="ko">약함</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Weak</skos:prefLabel>
+    </owl:NamedIndividual>
+
+
+    <!-- ===== 장르 분류체계 (Genre) ===== -->
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#GenreScheme">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+        <rdfs:label xml:lang="ko">장르 분류체계</rdfs:label>
+        <rdfs:label xml:lang="en">Genre Scheme</rdfs:label>
+        <rdfs:comment xml:lang="ko">영화 장르를 분류하는 체계. 새로운 장르는 이 체계에 Concept을 추가하여 확장한다.</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Genre_Drama">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#GenreScheme"/>
+        <skos:prefLabel xml:lang="ko">드라마</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Drama</skos:prefLabel>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Genre_Romance">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#GenreScheme"/>
+        <skos:prefLabel xml:lang="ko">로맨스</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Romance</skos:prefLabel>
+    </owl:NamedIndividual>
+
+
+    <!-- ===== 관계 역할 분류체계 (RelationshipRole) ===== -->
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#RelationshipRole">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+        <rdfs:label xml:lang="ko">관계 역할 분류체계</rdfs:label>
+        <rdfs:label xml:lang="en">Relationship Role</rdfs:label>
+        <rdfs:comment xml:lang="ko">사랑 관계 안에서 캐릭터가 맡는 역할을 분류하는 체계.</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Rival">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#RelationshipRole"/>
+        <skos:prefLabel xml:lang="ko">연적</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Rival</skos:prefLabel>
+        <skos:definition xml:lang="ko">동일한 대상을 사랑하는 경쟁 관계에서의 역할.</skos:definition>
+    </owl:NamedIndividual>
+
+    <!-- 부모의 타산적 개입 역할. Lee(1977) p.180: "Pragma is a lovestyle long practiced in the
+         'arranged marriage' (with the PARENTS rather than the lover demonstrating the pragmatic
+         lovestyle)." 즉 Lee 본인이 '부모가 자녀의 짝을 고를 때 보이는 태도'를 Pragma의 발현으로
+         직접 기술하였다. 그러나 Lee(1977) p.173은 "I am not concerned with love of children"이라며
+         부모가 자식에게 갖는 사랑 자체는 유형론의 범위 밖임을 명시한다. 이 긴장을 해소하기 위해,
+         부모-자식 관계의 사랑 자체는 Storge(Lee의 어원적 familial love)로 두고, 부모가 자녀의
+         배우자 선택에 타산적으로 개입하는 측면을 별도의 관계 내 역할(hasRole)로 분리한다.
+         교수님 피드백 "rivals는 독립 관계가 아니라 role이다"와 동일한 설계 패턴. -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#PragmaticIntervention">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#RelationshipRole"/>
+        <skos:prefLabel xml:lang="ko">타산적 개입</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Pragmatic Intervention</skos:prefLabel>
+        <skos:definition xml:lang="ko">부모가 자녀의 사랑 관계에 사회적 신분·경제적 안정 등 실용적 기준으로 개입(반대 또는 특정 상대 강요)하는 역할. Lee(1977, p.180)가 "arranged marriage에서 부모가 보이는 pragmatic lovestyle"로 직접 기술한 현상에 해당. 부모-자식 사랑 자체(Storge)와 구분되는, 관계에 부착된 별도 역할이다.</skos:definition>
+        <skos:related rdf:resource="http://www.eiloppang.com/ontology/MLove#Pragma"/>
+    </owl:NamedIndividual>
+
+    <!-- 자기희생적 양보자: 실제 인스턴스 부착(Rick→Ilsa). 영화에서 관찰된 역할. -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#SelfSacrificingYielder">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#RelationshipRole"/>
+        <skos:prefLabel xml:lang="ko">자기희생적 양보자</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Self-Sacrificing Yielder</skos:prefLabel>
+        <skos:definition xml:lang="ko">사랑하면서도 상대를 위해 관계를 포기·양보하는 역할. 예: Rick이 라스트신에서 Ilsa를 Victor와 떠나보냄.</skos:definition>
+    </owl:NamedIndividual>
+
+    <!-- 중매자: 어휘로만 정의(향후 데이터 확장용) -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Matchmaker">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#RelationshipRole"/>
+        <skos:prefLabel xml:lang="ko">중매자</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Matchmaker</skos:prefLabel>
+        <skos:definition xml:lang="ko">타인의 사랑 관계를 성사시키려 개입·주선하는 역할. 현재 데이터에는 인스턴스가 없으며, 로맨스 서사에서 발생 가능한 관계적 위치로 어휘에 정의해 둔다.</skos:definition>
+    </owl:NamedIndividual>
+
+    <!-- 조력자/속내를 듣는 자: 어휘로만 정의 -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Confidant">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#RelationshipRole"/>
+        <skos:prefLabel xml:lang="ko">조력자</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Confidant</skos:prefLabel>
+        <skos:definition xml:lang="ko">사랑 당사자의 속내를 듣고 조언·지지하는 제3자 역할. 현재 데이터에는 인스턴스가 없으며, 향후 확장을 위해 어휘로 정의한다.</skos:definition>
+    </owl:NamedIndividual>
+
+    <!-- 전 연인: 어휘로만 정의 -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#FormerLover">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#RelationshipRole"/>
+        <skos:prefLabel xml:lang="ko">전 연인</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Former Lover</skos:prefLabel>
+        <skos:definition xml:lang="ko">과거의 연인으로서 현재 관계에 영향을 주는 역할. 현재 데이터에는 인스턴스가 없으며, 향후 확장을 위해 어휘로 정의한다.</skos:definition>
+    </owl:NamedIndividual>
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Individuals: 영화, 캐릭터, 판단자
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+
+    <!-- ===== 영화: Titanic ===== -->
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Titanic">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#RomanceMovie"/>
+        <!-- owl:sameAs 대신 skos:closeMatch 사용: DBpedia/Wikidata의 Titanic 엔트리는 본 온톨로지의 Titanic과 "거의 같지만" 완전히 같지는 않음(재개봉판/3D판 구분, 속성 정의 차이). -->
+        <skos:closeMatch rdf:resource="http://dbpedia.org/resource/Titanic_(1997_film)"/>
+        <skos:closeMatch rdf:resource="http://www.wikidata.org/entity/Q44578"/>
+        <hasCharacter rdf:resource="http://www.eiloppang.com/ontology/MLove#Jack_Dawson"/>
+        <hasCharacter rdf:resource="http://www.eiloppang.com/ontology/MLove#Rose_DeWitt_Bukater"/>
+        <hasCharacter rdf:resource="http://www.eiloppang.com/ontology/MLove#Cal_Hockley"/>
+        <hasCharacter rdf:resource="http://www.eiloppang.com/ontology/MLove#Ruth_DeWitt_Bukater"/>
+        <schema:director rdf:resource="http://www.eiloppang.com/ontology/MLove#JamesCameron"/>
+        <schema:genre rdf:resource="http://www.eiloppang.com/ontology/MLove#Genre_Drama"/>
+        <schema:genre rdf:resource="http://www.eiloppang.com/ontology/MLove#Genre_Romance"/>
+        <schema:name xml:lang="en">Titanic</schema:name>
+        <schema:datePublished rdf:datatype="http://www.w3.org/2001/XMLSchema#date">1997-11-18</schema:datePublished>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#JamesCameron">
+        <skos:closeMatch rdf:resource="http://dbpedia.org/resource/James_Cameron"/>
+        <skos:closeMatch rdf:resource="http://www.wikidata.org/entity/Q42574"/>
+        <schema:name xml:lang="en">James Cameron</schema:name>
+        <rdfs:comment xml:lang="ko">영화 Titanic의 감독. Director 클래스를 별도로 정의하지 않고 schema:director 속성을 재사용하여 연결. skos:closeMatch로 DBpedia/Wikidata의 같은 개체와 느슨하게 연결하여, 외부 DB 속성이 자동 복사되는 위험 없이 참조용으로 활용 가능.</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- ===== 캐릭터 ===== -->
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Jack_Dawson">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <skos:closeMatch rdf:resource="http://dbpedia.org/resource/Jack_Dawson"/>
+        <skos:closeMatch rdf:resource="http://www.wikidata.org/entity/Q3805567"/>
+        <hasMBTI rdf:resource="http://www.eiloppang.com/ontology/MLove#ESFP"/>
+        <loves rdf:resource="http://www.eiloppang.com/ontology/MLove#Rose_DeWitt_Bukater"/>
+        <schema:name xml:lang="en">Jack Dawson</schema:name>
+        <rdfs:comment xml:lang="ko">외부 LOD 매핑 예시(완전형): DBpedia·Wikidata(Q3805567) 양쪽에 skos:closeMatch. owl:sameAs를 쓰지 않는 이유 — 외부 자원은 본 온톨로지가 관심하는 '사랑 관계의 주체'가 아니라 인물 일반을 기술하므로, 모든 속성을 양방향 추론하는 sameAs는 의미 오염 위험이 있다(§8).</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Rose_DeWitt_Bukater">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <skos:closeMatch rdf:resource="http://dbpedia.org/resource/Rose_DeWitt_Bukater"/>
+        <hasMBTI rdf:resource="http://www.eiloppang.com/ontology/MLove#ISFP"/>
+        <loves rdf:resource="http://www.eiloppang.com/ontology/MLove#Jack_Dawson"/>
+        <schema:name xml:lang="en">Rose DeWitt Bukater</schema:name>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Cal_Hockley">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <hasMBTI rdf:resource="http://www.eiloppang.com/ontology/MLove#ESTJ"/>
+        <loves rdf:resource="http://www.eiloppang.com/ontology/MLove#Rose_DeWitt_Bukater"/>
+        <schema:name xml:lang="en">Cal Hockley</schema:name>
+        <rdfs:comment xml:lang="ko">외부 LOD 매핑 미부착: 안정적 단독 외부 자원(DBpedia/Wikidata) 확인 후 부착 예정. 자동 추론 오염을 피하기 위해 미검증 자원에 대한 추정 매핑은 두지 않는다(§8).</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Ruth_DeWitt_Bukater">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <hasMBTI rdf:resource="http://www.eiloppang.com/ontology/MLove#ISTJ"/>
+        <parentOf rdf:resource="http://www.eiloppang.com/ontology/MLove#Rose_DeWitt_Bukater"/>
+        <schema:name xml:lang="en">Ruth DeWitt Bukater</schema:name>
+        <rdfs:comment xml:lang="ko">외부 LOD 매핑 의도적 미부착: 조연으로 안정적인 단독 외부 자원이 없다. '가능한 한 연결'하되 대응물이 없으면 연결하지 않는다는 §8 정책의 적용 사례(매핑하지 않는 것도 정책의 일부).</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- 판단자 -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Gayeon">
+        <rdfs:label xml:lang="ko">김가연</rdfs:label>
+        <rdfs:comment xml:lang="ko">본 온톨로지의 설계자이자 사랑 유형 판단자.</rdfs:comment>
+    </owl:NamedIndividual>
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Individuals: LoveRelationship (N항 관계 인스턴스)
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+
+    <!-- Jack → Rose: 에로스적 사랑 (김가연 판단) -->
+        <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#LoveRel_Jack_Rose">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveRelationship"/>
+        <hasSubject rdf:resource="http://www.eiloppang.com/ontology/MLove#Jack_Dawson"/>
+        <hasObject rdf:resource="http://www.eiloppang.com/ontology/MLove#Rose_DeWitt_Bukater"/>
+        <hasRole rdf:resource="http://www.eiloppang.com/ontology/MLove#SelfSacrificingYielder"/>
+        <hasJudgment rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment_Jack_Rose"/>
+        <rdfs:comment xml:lang="ko">Jack→Rose 사랑 관계(사실). 유형은 부착된 판단(Judgment_Jack_Rose)에서 확인한다. [역할 근거] Jack이 침몰 후 부유 패널을 Rose에게 양보하고 자신은 저체온증으로 사망하며 Rose의 생존을 위해 희생 → SelfSacrificingYielder. (확신도: 강함)</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Judgment_Jack_Rose">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <judgesStyle rdf:resource="http://www.eiloppang.com/ontology/MLove#Eros"/>
+        <usesScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <judgedBy rdf:resource="http://www.eiloppang.com/ontology/MLove#Gayeon"/>
+        <hasDegree rdf:resource="http://www.eiloppang.com/ontology/MLove#Strong"/>
+        <rdfs:comment xml:lang="ko">Jack이 Rose를 향한 사랑. 즉각적이고 열정적인 끌림이 특징적이므로 Eros로 판단. 강도: 강함. [1차 근거] Lee(1977, p.178): Eros=첫눈에 반함·신체적·직관적 끌림·"instant appreciation, sudden sensation of recognition". Hendrick &amp; Hendrick(1986) LAS Eros 문항 1(만난 직후 즉시 끌림)·5(감정적으로 빠르게 얽힘)·4(서로를 위해 맺어졌다고 느낌)에 행동 직접 대응. [3차 방증] 이론 해설 블로그(loveanon.org, Hendrick &amp; Hendrick 1986:399 인용)가 Eros 예시로 Romeo·Majnun과 함께 Jack Dawson을 듦 — 동료심사 학술 출처가 아닌 교육용 해설이므로 방증으로만 취급하며 판단의 견고함은 위 1차 근거만으로 평가함(초기 버전의 "외부 학술 검증" 과장 표기를 철회). [강도] Eros는 6유형 중 고강도 축(Hendrick &amp; Hendrick 1986)이며 죽음을 무릅쓴 행동으로 Strong 타당. [출처등급 1차: Lee(1977) 색상환 원전 + Hendrick &amp; Hendrick(1986) LAS 원전에 직접 근거.]</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- Rose → Jack: 에로스적 사랑 (김가연 판단) -->
+        <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#LoveRel_Rose_Jack">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveRelationship"/>
+        <hasSubject rdf:resource="http://www.eiloppang.com/ontology/MLove#Rose_DeWitt_Bukater"/>
+        <hasObject rdf:resource="http://www.eiloppang.com/ontology/MLove#Jack_Dawson"/>
+        <hasRole rdf:resource="http://www.eiloppang.com/ontology/MLove#FormerLover"/>
+        <hasJudgment rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment_Rose_Jack"/>
+        <rdfs:comment xml:lang="ko">Rose→Jack 사랑 관계(사실). 유형은 부착된 판단(Judgment_Rose_Jack)에서 확인한다. [역할 근거] 프레임 서사(노년 Rose의 회상)에서 Jack은 평생을 규정한 잃어버린 연인 → FormerLover. 단 1912 현재 시점에선 중심 연인이기도 하여 해석 여지가 있는 중간 확신. (확신도: 중간)</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Judgment_Rose_Jack">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <judgesStyle rdf:resource="http://www.eiloppang.com/ontology/MLove#Eros"/>
+        <usesScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <judgedBy rdf:resource="http://www.eiloppang.com/ontology/MLove#Gayeon"/>
+        <hasDegree rdf:resource="http://www.eiloppang.com/ontology/MLove#Strong"/>
+        <rdfs:comment xml:lang="ko">Rose가 Jack을 향한 사랑. 신분을 초월한 즉각적 끌림이므로 Eros로 판단. 강도: 강함. [근거] Lee(1973): Eros의 직관적·신체적 끌림이 신분·관습을 압도. Hendrick &amp; Hendrick(1986) LAS Eros 문항 1·2(신체적 케미)·5에 대응. [경합 유형 기각] 일부 영화 분석은 Jack-Rose를 깊은 우정(Storge)으로 해석하나, 관계 발생 속도(영화 내 며칠)가 Storge 정의("우정에서 천천히 자라남", LAS 문항 18·19)와 정면 충돌하므로 Eros 유지가 더 방어적. [강도] 고강도 유형 + 자기해방 서사 동반으로 Strong. [출처등급 1차: Lee(1977) 색상환 원전 + Hendrick &amp; Hendrick(1986) LAS 원전에 직접 근거.]</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- Cal → Rose: 마니아적 짝사랑 (김가연 판단) -->
+        <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#LoveRel_Cal_Rose">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveRelationship"/>
+        <hasSubject rdf:resource="http://www.eiloppang.com/ontology/MLove#Cal_Hockley"/>
+        <hasObject rdf:resource="http://www.eiloppang.com/ontology/MLove#Rose_DeWitt_Bukater"/>
+        <hasRole rdf:resource="http://www.eiloppang.com/ontology/MLove#Rival"/>
+        <hasJudgment rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment_Cal_Rose"/>
+        <rdfs:comment xml:lang="ko">Cal→Rose 사랑 관계(사실). 유형은 부착된 판단(Judgment_Cal_Rose)에서 확인한다. [역할 근거] Rose의 약혼자로서 Jack과 동일 대상을 두고 경쟁 → Rival. 교수님 피드백 'rivals는 독립 관계가 아니라 role'을 직접 반영. (확신도: 강함)</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Judgment_Cal_Rose">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <judgesStyle rdf:resource="http://www.eiloppang.com/ontology/MLove#Mania"/>
+        <usesScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <judgedBy rdf:resource="http://www.eiloppang.com/ontology/MLove#Gayeon"/>
+        <hasDegree rdf:resource="http://www.eiloppang.com/ontology/MLove#Strong"/>
+        <rdfs:comment xml:lang="ko">Cal이 Rose를 향한 사랑. 소유욕과 집착이 강하므로 Mania로 판단. 강도: 강함. [근거] Lee(1973): Mania=Eros(열정)+Ludus(통제·게임)의 조합으로 집착·소유·의존·질투가 특징. Hendrick &amp; Hendrick(1986) LAS Mania 문항 34(연인이 다른 사람과 있을지 의심하면 안정 불가)에 Cal의 통제·감시·하인(Lovejoy)을 통한 추적이 직접 대응, 문항 35(관심 되찾으려 어리석은 짓)에 목걸이 누명(framing) 행동이 대응. [순수 Ludus 기각] Cal에게는 진정한 Eros적 이상화보다 소유 대상으로서의 통제가 우세하므로 Mania가 정확. (연적 관계는 hasRole로 명시하지 않고 SPARQL 쿼리로 도출 — 같은 대상을 사랑하는 두 LoveRelationship이 존재하면 자동으로 연적임.) [출처등급 1차: Lee(1977) 색상환 원전 + Hendrick &amp; Hendrick(1986) LAS 원전에 직접 근거.]</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- Ruth → Rose: 프라그마적 사랑 (김가연 판단) -->
+        <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#LoveRel_Ruth_Rose">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveRelationship"/>
+        <hasSubject rdf:resource="http://www.eiloppang.com/ontology/MLove#Ruth_DeWitt_Bukater"/>
+        <hasObject rdf:resource="http://www.eiloppang.com/ontology/MLove#Rose_DeWitt_Bukater"/>
+        <hasRole rdf:resource="http://www.eiloppang.com/ontology/MLove#PragmaticIntervention"/>
+        <hasJudgment rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment_Ruth_Rose"/>
+        <rdfs:comment xml:lang="ko">Ruth→Rose 사랑 관계(사실). 유형은 부착된 판단(Judgment_Ruth_Rose)에서 확인한다. 관계의 구조적 역할(hasRole)은 해석이 아니므로 관계 노드에 둔다.</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Judgment_Ruth_Rose">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <judgesStyle rdf:resource="http://www.eiloppang.com/ontology/MLove#Storge"/>
+        <usesScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <judgedBy rdf:resource="http://www.eiloppang.com/ontology/MLove#Gayeon"/>
+        <hasDegree rdf:resource="http://www.eiloppang.com/ontology/MLove#Moderate"/>
+        <rdfs:comment xml:lang="ko">Ruth가 딸 Rose에 대해 갖는 사랑. [재구조 — 초기 판단 Pragma에서 변경] 사랑 자체는 Storge로 판단하고, 타산적 측면은 hasRole=PragmaticIntervention으로 분리. [근거] Lee(1977) p.175: Storgic lover는 "secure family background"에서 오며, Lee는 Storge를 그리스어 familial love(형제·부모·자녀 포함)로 정의 — 부모-자식 사랑의 기본형은 Lee 체계 내에서 Storge가 정론이다. 따라서 Storge 부여는 LAS(연인 전용 척도)가 아니라 Lee의 어원적 정의에 직접 근거하므로 적용 범위 문제를 회피한다. [역할 분리 근거] Lee(1977) p.180은 "arranged marriage에서 부모(parents rather than the lover)가 보이는 pragmatic lovestyle"을 직접 기술하나, 같은 논문 p.173은 "love of children은 유형론의 관심 밖"이라 명시한다. 이 긴장을 해소하기 위해, Ruth의 딸을 향한 사랑(Storge)과 Ruth가 딸의 배우자 선택(Jack 반대·Cal 강요)에 타산적으로 개입하는 행위(PragmaticIntervention role)를 분리하였다. 초기 직관 "Pragma"는 폐기가 아니라 hasLoveStyle에서 hasRole로 정밀화·재배치된 것이다. 교수님 피드백 "rivals는 독립 관계가 아니라 role" 패턴과 동일. 강도: 보통. LoveRel_Anne_Allie_Storge와 반드시 동일 처리. [출처등급 1차: Lee(1977) 색상환 원전 + Hendrick &amp; Hendrick(1986) LAS 원전에 직접 근거.]</rdfs:comment>
+    </owl:NamedIndividual>
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Casablanca (1942) — 영화, 감독, 캐릭터, LoveRelationship
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Casablanca">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#RomanceMovie"/>
+        <skos:closeMatch rdf:resource="http://dbpedia.org/resource/Casablanca_(film)"/>
+        <skos:closeMatch rdf:resource="http://www.wikidata.org/entity/Q160071"/>
+        <hasCharacter rdf:resource="http://www.eiloppang.com/ontology/MLove#Rick_Blaine"/>
+        <hasCharacter rdf:resource="http://www.eiloppang.com/ontology/MLove#Ilsa_Lund"/>
+        <hasCharacter rdf:resource="http://www.eiloppang.com/ontology/MLove#Victor_Laszlo"/>
+        <schema:director rdf:resource="http://www.eiloppang.com/ontology/MLove#MichaelCurtiz"/>
+        <schema:genre rdf:resource="http://www.eiloppang.com/ontology/MLove#Genre_Drama"/>
+        <schema:genre rdf:resource="http://www.eiloppang.com/ontology/MLove#Genre_Romance"/>
+        <schema:name xml:lang="en">Casablanca</schema:name>
+        <schema:datePublished rdf:datatype="http://www.w3.org/2001/XMLSchema#date">1942-11-26</schema:datePublished>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#MichaelCurtiz">
+        <skos:closeMatch rdf:resource="http://dbpedia.org/resource/Michael_Curtiz"/>
+        <skos:closeMatch rdf:resource="http://www.wikidata.org/entity/Q204996"/>
+        <schema:name xml:lang="en">Michael Curtiz</schema:name>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Rick_Blaine">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <skos:closeMatch rdf:resource="http://dbpedia.org/resource/Rick_Blaine"/>
+        <hasMBTI rdf:resource="http://www.eiloppang.com/ontology/MLove#ISTP"/>
+        <loves rdf:resource="http://www.eiloppang.com/ontology/MLove#Ilsa_Lund"/>
+        <schema:name xml:lang="en">Rick Blaine</schema:name>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Ilsa_Lund">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <skos:closeMatch rdf:resource="http://dbpedia.org/resource/Ilsa_Lund"/>
+        <hasMBTI rdf:resource="http://www.eiloppang.com/ontology/MLove#ISTJ"/>
+        <loves rdf:resource="http://www.eiloppang.com/ontology/MLove#Rick_Blaine"/>
+        <loves rdf:resource="http://www.eiloppang.com/ontology/MLove#Victor_Laszlo"/>
+        <schema:name xml:lang="en">Ilsa Lund</schema:name>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Victor_Laszlo">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <hasMBTI rdf:resource="http://www.eiloppang.com/ontology/MLove#INFJ"/>
+        <loves rdf:resource="http://www.eiloppang.com/ontology/MLove#Ilsa_Lund"/>
+        <schema:name xml:lang="en">Victor Laszlo</schema:name>
+        <rdfs:comment xml:lang="ko">외부 LOD 매핑 미부착: 안정적 단독 외부 자원(DBpedia/Wikidata) 확인 후 부착 예정. 미검증 자원에 대한 추정 매핑은 두지 않는다(§8).</rdfs:comment>
+    </owl:NamedIndividual>
+
+        <!-- Ilsa → Rick: 에로스적 사랑 (파리에서의 열정, 카사블랑카에서 재발화) -->
+        <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#LoveRel_Ilsa_Rick">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveRelationship"/>
+        <hasSubject rdf:resource="http://www.eiloppang.com/ontology/MLove#Ilsa_Lund"/>
+        <hasObject rdf:resource="http://www.eiloppang.com/ontology/MLove#Rick_Blaine"/>
+        <hasRole rdf:resource="http://www.eiloppang.com/ontology/MLove#FormerLover"/>
+        <hasJudgment rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment_Ilsa_Rick"/>
+        <rdfs:comment xml:lang="ko">Ilsa→Rick 사랑 관계(사실). 유형은 부착된 판단(Judgment_Ilsa_Rick)에서 확인한다. [역할 근거] 파리 시절 Rick의 연인이었다가 Casablanca 현재에 재등장하여 관계에 영향 → FormerLover. (확신도: 강함)</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Judgment_Ilsa_Rick">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <judgesStyle rdf:resource="http://www.eiloppang.com/ontology/MLove#Eros"/>
+        <usesScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <judgedBy rdf:resource="http://www.eiloppang.com/ontology/MLove#Gayeon"/>
+        <hasDegree rdf:resource="http://www.eiloppang.com/ontology/MLove#Strong"/>
+        <rdfs:comment xml:lang="ko">Ilsa가 Rick을 향한 사랑. 파리 시절의 열정적 끌림이 카사블랑카에서 재발화. 감정적·신체적 끌림이 핵심이므로 Eros로 판단. 강도: 강함. [근거] Lee(1973): Eros의 신체적·감정적 끌림. Hendrick &amp; Hendrick(1986) LAS Eros 문항 2(신체적 케미)·3·5에 파리의 즉각적 열정과 재회 시 재점화가 대응. [경합 유형 기각] Rick과 Victor 사이의 갈등 때문에 Mania적 동요로 읽을 여지가 있으나, LAS Mania 핵심 지표(문항 29·32 신체화 불안, 34 의심)보다 Eros 지표가 우세하므로 Eros 유지. [강도] 고강도 유형으로 Strong. [출처등급 1차: Lee(1977) 색상환 원전 + Hendrick &amp; Hendrick(1986) LAS 원전에 직접 근거.]</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- Ilsa → Victor: 스토르게적 사랑 (존경과 동지애) -->
+        <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#LoveRel_Ilsa_Victor">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveRelationship"/>
+        <hasSubject rdf:resource="http://www.eiloppang.com/ontology/MLove#Ilsa_Lund"/>
+        <hasObject rdf:resource="http://www.eiloppang.com/ontology/MLove#Victor_Laszlo"/>
+        <hasRole rdf:resource="http://www.eiloppang.com/ontology/MLove#SelfSacrificingYielder"/>
+        <hasJudgment rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment_Ilsa_Victor"/>
+        <rdfs:comment xml:lang="ko">Ilsa→Victor 사랑 관계(사실). 유형은 부착된 판단(Judgment_Ilsa_Victor)에서 확인한다. [역할 근거] Rick을 향한 사랑을 접고 Victor·저항운동(대의)을 위해 그의 곁에 머무름 → 자기 욕망을 양보하는 SelfSacrificingYielder. Confidant 해석 여지가 있는 중간 확신. (확신도: 중간)</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Judgment_Ilsa_Victor">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <judgesStyle rdf:resource="http://www.eiloppang.com/ontology/MLove#Storge"/>
+        <usesScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <judgedBy rdf:resource="http://www.eiloppang.com/ontology/MLove#Gayeon"/>
+        <hasDegree rdf:resource="http://www.eiloppang.com/ontology/MLove#Moderate"/>
+        <rdfs:comment xml:lang="ko">Ilsa가 남편 Victor에 대해 갖는 사랑. 열정보다 존경·신념 공유·동지애에 기반한 우애적 사랑이므로 Storge로 판단. 강도: 보통. [근거] Lee(1973): Storge=우정·공통 관심사·신뢰·헌신 기반, 열정 아님. Hendrick &amp; Hendrick(1986) LAS Storge 문항 17(늘 친구이길 기대)·20(사랑은 신비한 감정이 아니라 깊은 우정)에 레지스탕스 신념 공유·동지적 결속이 대응. [적용 범위] 연인/배우자 관계이므로 Lee/LAS 적용 범위 안(부모-자식 문제 해당 없음); 연인 관계에 적용되는 Storge는 companionate love로 이론적으로 정당. [강도] Storge는 저강도 유형(Lee)이며 헌신은 있으나 정서강도가 낮아 Moderate 적정. [출처등급 1차: Lee(1977) 색상환 원전 + Hendrick &amp; Hendrick(1986) LAS 원전에 직접 근거.]</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- Victor → Ilsa: 스토르게적 사랑 (헌신적 보호) -->
+        <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#LoveRel_Victor_Ilsa">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveRelationship"/>
+        <hasSubject rdf:resource="http://www.eiloppang.com/ontology/MLove#Victor_Laszlo"/>
+        <hasObject rdf:resource="http://www.eiloppang.com/ontology/MLove#Ilsa_Lund"/>
+        <hasRole rdf:resource="http://www.eiloppang.com/ontology/MLove#Rival"/>
+        <hasJudgment rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment_Victor_Ilsa"/>
+        <rdfs:comment xml:lang="ko">Victor→Ilsa 사랑 관계(사실). 유형은 부착된 판단(Judgment_Victor_Ilsa)에서 확인한다. [역할 근거] 삼각 구도에서 Rick의 경쟁 상대(Ilsa의 남편) → Rival. §7.3이 Victor를 Rival 예시로 명시하며, Cal과 동일하게 '기성 연인=경쟁 위치' 구조다. (확신도: 강함)</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Judgment_Victor_Ilsa">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <judgesStyle rdf:resource="http://www.eiloppang.com/ontology/MLove#Storge"/>
+        <usesScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <judgedBy rdf:resource="http://www.eiloppang.com/ontology/MLove#Gayeon"/>
+        <hasDegree rdf:resource="http://www.eiloppang.com/ontology/MLove#Moderate"/>
+        <rdfs:comment xml:lang="ko">Victor가 아내 Ilsa에 대해 갖는 사랑. 헌신과 보호 의지가 두드러지나 열정적이라기보다 안정적·우애적이므로 Storge로 판단. 강도: 보통. [근거] Lee(1973): Storge의 안정적·헌신적 동반. Hendrick &amp; Hendrick(1986) LAS Storge 문항 17·21에 대응. [Agape와의 구분 기준] Victor의 강한 보호 의지는 Agape(자기희생)로 읽을 여지가 있으나, 결정 기준은 *자기 포기 여부*: Agape는 Rick의 라스트신처럼 연인을 떠나보내는 자기 포기를 동반하는 반면, Victor는 Ilsa를 함께 데려가므로 Agape의 핵심(자기 포기)이 약함 → Storge가 더 정확. [강도] 저강도 유형으로 Moderate. [출처등급 1차: Lee(1977) 색상환 원전 + Hendrick &amp; Hendrick(1986) LAS 원전에 직접 근거.]</rdfs:comment>
+    </owl:NamedIndividual>
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // The Notebook (2004) — 영화, 감독, 캐릭터, LoveRelationship
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#TheNotebook">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#RomanceMovie"/>
+        <skos:closeMatch rdf:resource="http://dbpedia.org/resource/The_Notebook"/>
+        <skos:closeMatch rdf:resource="http://www.wikidata.org/entity/Q204374"/>
+        <hasCharacter rdf:resource="http://www.eiloppang.com/ontology/MLove#Noah_Calhoun"/>
+        <hasCharacter rdf:resource="http://www.eiloppang.com/ontology/MLove#Allie_Hamilton"/>
+        <hasCharacter rdf:resource="http://www.eiloppang.com/ontology/MLove#Anne_Hamilton"/>
+        <schema:director rdf:resource="http://www.eiloppang.com/ontology/MLove#NickCassavetes"/>
+        <schema:genre rdf:resource="http://www.eiloppang.com/ontology/MLove#Genre_Drama"/>
+        <schema:genre rdf:resource="http://www.eiloppang.com/ontology/MLove#Genre_Romance"/>
+        <schema:name xml:lang="en">The Notebook</schema:name>
+        <schema:datePublished rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2004-06-25</schema:datePublished>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#NickCassavetes">
+        <skos:closeMatch rdf:resource="http://dbpedia.org/resource/Nick_Cassavetes"/>
+        <skos:closeMatch rdf:resource="http://www.wikidata.org/entity/Q318938"/>
+        <schema:name xml:lang="en">Nick Cassavetes</schema:name>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Noah_Calhoun">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <hasMBTI rdf:resource="http://www.eiloppang.com/ontology/MLove#ISFP"/>
+        <loves rdf:resource="http://www.eiloppang.com/ontology/MLove#Allie_Hamilton"/>
+        <schema:name xml:lang="en">Noah Calhoun</schema:name>
+        <rdfs:comment xml:lang="ko">외부 LOD 매핑 미부착: 안정적 단독 외부 자원(DBpedia/Wikidata) 확인 후 부착 예정. 미검증 자원에 대한 추정 매핑은 두지 않는다(§8).</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Allie_Hamilton">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <hasMBTI rdf:resource="http://www.eiloppang.com/ontology/MLove#ESFJ"/>
+        <loves rdf:resource="http://www.eiloppang.com/ontology/MLove#Noah_Calhoun"/>
+        <schema:name xml:lang="en">Allie Hamilton</schema:name>
+        <rdfs:comment xml:lang="ko">외부 LOD 매핑 미부착: 안정적 단독 외부 자원(DBpedia/Wikidata) 확인 후 부착 예정. 미검증 자원에 대한 추정 매핑은 두지 않는다(§8).</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Anne_Hamilton">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <hasMBTI rdf:resource="http://www.eiloppang.com/ontology/MLove#ESTJ"/>
+        <parentOf rdf:resource="http://www.eiloppang.com/ontology/MLove#Allie_Hamilton"/>
+        <schema:name xml:lang="en">Anne Hamilton</schema:name>
+        <rdfs:comment xml:lang="ko">외부 LOD 매핑 의도적 미부착: 조연으로 안정적인 단독 외부 자원이 없다. 매핑하지 않는 것도 §8 정책의 일부.</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- Noah → Allie: 아가페적 사랑 (평생의 헌신, 365일 편지, 치매 간호) -->
+        <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#LoveRel_Noah_Allie">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveRelationship"/>
+        <hasSubject rdf:resource="http://www.eiloppang.com/ontology/MLove#Noah_Calhoun"/>
+        <hasObject rdf:resource="http://www.eiloppang.com/ontology/MLove#Allie_Hamilton"/>
+        <hasRole rdf:resource="http://www.eiloppang.com/ontology/MLove#FormerLover"/>
+        <hasJudgment rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment_Noah_Allie"/>
+        <rdfs:comment xml:lang="ko">Noah→Allie 사랑 관계(사실). 유형은 부착된 판단(Judgment_Noah_Allie)에서 확인한다. [역할 근거] 청년기 연인이 헤어졌다가 재회 → FormerLover. 집을 복원하여 과거 연인과의 재회를 이끄는 위치. (확신도: 강함)</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Judgment_Noah_Allie">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <judgesStyle rdf:resource="http://www.eiloppang.com/ontology/MLove#Agape"/>
+        <usesScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <judgedBy rdf:resource="http://www.eiloppang.com/ontology/MLove#Gayeon"/>
+        <hasDegree rdf:resource="http://www.eiloppang.com/ontology/MLove#Strong"/>
+        <rdfs:comment xml:lang="ko">Noah가 Allie를 향한 사랑. 365일간의 편지, 평생의 기다림, 노년 치매 간호 등 무조건적 헌신과 자기희생이 두드러지므로 Agape로 판단. 강도: 강함. [근거] Lee(1973): Agape=보답을 바라지 않는 헌신, 의지로 지속되는 사랑. Hendrick &amp; Hendrick(1986) LAS Agape 문항 36(어려운 시기에 늘 도움)·42(연인을 위해 모든 것을 견딤)·41(무조건적 사랑)에 365일 편지·치매 간호가 교과서적으로 대응. [방법론 — 시간적 진화] Noah의 초기 사랑은 신분 차를 넘은 Eros적 끌림이었고 후기가 Agape. Judgment_Rick_Ilsa와 동일 구조이며, 동일하게 "영화 전체 대표 유형=Agape, 초기 Eros는 시계열 모델에서" 처리. [강도] 유형 평균(중강도)이 아닌 행동 발현 강도(극단적 헌신)로 Strong 부여 — Agape 전체 일관 원칙. [출처등급 1차: Lee(1977) 색상환 원전 + Hendrick &amp; Hendrick(1986) LAS 원전에 직접 근거.]</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- Allie → Noah: 에로스적 사랑 (신분 차이를 넘는 본능적 끌림) -->
+        <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#LoveRel_Allie_Noah">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveRelationship"/>
+        <hasSubject rdf:resource="http://www.eiloppang.com/ontology/MLove#Allie_Hamilton"/>
+        <hasObject rdf:resource="http://www.eiloppang.com/ontology/MLove#Noah_Calhoun"/>
+        <hasRole rdf:resource="http://www.eiloppang.com/ontology/MLove#FormerLover"/>
+        <hasJudgment rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment_Allie_Noah"/>
+        <rdfs:comment xml:lang="ko">Allie→Noah 사랑 관계(사실). 유형은 부착된 판단(Judgment_Allie_Noah)에서 확인한다. [역할 근거] Lon과 약혼한 상태에서 과거 연인 Noah에게 돌아옴 → FormerLover. (확신도: 강함)</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Judgment_Allie_Noah">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <judgesStyle rdf:resource="http://www.eiloppang.com/ontology/MLove#Eros"/>
+        <usesScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <judgedBy rdf:resource="http://www.eiloppang.com/ontology/MLove#Gayeon"/>
+        <hasDegree rdf:resource="http://www.eiloppang.com/ontology/MLove#Strong"/>
+        <rdfs:comment xml:lang="ko">Allie가 Noah를 향한 사랑. 사회적 신분 차이를 넘어선 본능적·열정적 끌림이 핵심이므로 Eros로 판단. 강도: 강함. [근거] Lee(1973): Eros의 신체적·직관적 끌림이 신분·가족 반대를 압도. Hendrick &amp; Hendrick(1986) LAS Eros 문항 1·2·4에 대응. LoveRel_Allie_Noah_Eros는 LoveRel_Jack_Rose_Eros와 동일 패턴(신분 차를 넘는 즉각적 끌림). [강도] 고강도 유형으로 Strong. [출처등급 1차: Lee(1977) 색상환 원전 + Hendrick &amp; Hendrick(1986) LAS 원전에 직접 근거.]</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- Anne → Allie: 프라그마적 사랑 (Ruth → Rose와 동일 패턴) -->
+        <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#LoveRel_Anne_Allie">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveRelationship"/>
+        <hasSubject rdf:resource="http://www.eiloppang.com/ontology/MLove#Anne_Hamilton"/>
+        <hasObject rdf:resource="http://www.eiloppang.com/ontology/MLove#Allie_Hamilton"/>
+        <hasRole rdf:resource="http://www.eiloppang.com/ontology/MLove#PragmaticIntervention"/>
+        <hasJudgment rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment_Anne_Allie"/>
+        <rdfs:comment xml:lang="ko">Anne→Allie 사랑 관계(사실). 유형은 부착된 판단(Judgment_Anne_Allie)에서 확인한다. 관계의 구조적 역할(hasRole)은 해석이 아니므로 관계 노드에 둔다.</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Judgment_Anne_Allie">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <judgesStyle rdf:resource="http://www.eiloppang.com/ontology/MLove#Storge"/>
+        <usesScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <judgedBy rdf:resource="http://www.eiloppang.com/ontology/MLove#Gayeon"/>
+        <hasDegree rdf:resource="http://www.eiloppang.com/ontology/MLove#Moderate"/>
+        <rdfs:comment xml:lang="ko">Anne이 딸 Allie에 대해 갖는 사랑. [재구조 — 초기 판단 Pragma에서 변경] LoveRel_Ruth_Rose_Storge와 완전히 동일한 처리. 사랑 자체는 Storge, 타산적 측면은 hasRole=PragmaticIntervention으로 분리. [근거] Lee(1977) p.175: Storge=부모-자녀 포함 familial love가 부모-자식 사랑의 기본형(Lee의 어원적 정의에 직접 근거, LAS 미사용으로 적용 범위 문제 회피). [역할 분리 근거] Lee(1977) p.180 "부모가 보이는 pragmatic lovestyle" vs p.173 "love of children은 관심 밖"의 긴장 해소. Anne의 딸을 향한 사랑(Storge)과 Anne이 딸의 배우자 선택(Noah 반대)에 타산적으로 개입하는 행위(PragmaticIntervention role)를 분리. 초기 직관 "Pragma"는 hasLoveStyle에서 hasRole로 정밀화·재배치된 것. 강도: 보통. LoveRel_Ruth_Rose_Storge와 반드시 동일 처리(옵션 변경 시 양쪽 동시 변경). [출처등급 1차: Lee(1977) 색상환 원전 + Hendrick &amp; Hendrick(1986) LAS 원전에 직접 근거.]</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- ////////////////////////////////////////////////////////////////////////
+    // Rick→Ilsa 다중 판단 (대조군 시연)
+    //   - 한 관계에 판단 3개: 이론 대조군(Lee vs Sternberg) + 해석자 대조군(Gayeon vs 가상 평론가)
+    //   - 나머지 10개 관계와 동일한 2차 reification 구조이며, 판단 수만 다르다
+    //////////////////////////////////////////////////////////////////////// -->
+
+    <!-- (A) 이론 다원성을 위한 두 번째 분류체계: Sternberg 삼각형 이론 -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#SternbergTypology">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+        <rdfs:label xml:lang="ko">스턴버그 사랑의 삼각형 이론 분류체계</rdfs:label>
+        <rdfs:label xml:lang="en">Sternberg Triangular Theory of Love</rdfs:label>
+        <rdfs:comment xml:lang="ko">Robert Sternberg(1986)의 사랑의 삼각형 이론에 기반한 분류체계. 세 요소(친밀감 Intimacy·열정 Passion·헌신 Commitment)의 조합으로 7가지 사랑 유형을 정의한다. Lee의 색상환 이론과 독립적인 별도의 분류 렌즈로, 같은 사랑 관계를 다른 기준으로 분류하기 위해 도입되었다.</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- Sternberg 3요소 -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Intimacy">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#SternbergTypology"/>
+        <skos:topConceptOf rdf:resource="http://www.eiloppang.com/ontology/MLove#SternbergTypology"/>
+        <skos:prefLabel xml:lang="ko">친밀감</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Intimacy</skos:prefLabel>
+        <skos:definition xml:lang="ko">정서적 친밀감·연결감·유대. Sternberg(1986)의 세 구성요소 중 하나.</skos:definition>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Passion">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#SternbergTypology"/>
+        <skos:topConceptOf rdf:resource="http://www.eiloppang.com/ontology/MLove#SternbergTypology"/>
+        <skos:prefLabel xml:lang="ko">열정</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Passion</skos:prefLabel>
+        <skos:definition xml:lang="ko">신체적 끌림·낭만·성적 이끌림. Sternberg(1986)의 세 구성요소 중 하나.</skos:definition>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Commitment">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#SternbergTypology"/>
+        <skos:topConceptOf rdf:resource="http://www.eiloppang.com/ontology/MLove#SternbergTypology"/>
+        <skos:prefLabel xml:lang="ko">헌신</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Commitment</skos:prefLabel>
+        <skos:definition xml:lang="ko">관계를 장기적으로 유지하려는 결정·인지적 헌신. Sternberg(1986)의 세 구성요소 중 하나.</skos:definition>
+    </owl:NamedIndividual>
+
+    <!-- Sternberg 7유형 중 시범에 필요한 것들 (3요소의 조합) -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#ConsummateLove">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#SternbergTypology"/>
+        <skos:prefLabel xml:lang="ko">완전한 사랑</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Consummate Love</skos:prefLabel>
+        <skos:definition xml:lang="ko">친밀감+열정+헌신이 모두 있는 사랑. Sternberg가 이상적으로 본 유형.</skos:definition>
+        <skos:related rdf:resource="http://www.eiloppang.com/ontology/MLove#Intimacy"/>
+        <skos:related rdf:resource="http://www.eiloppang.com/ontology/MLove#Passion"/>
+        <skos:related rdf:resource="http://www.eiloppang.com/ontology/MLove#Commitment"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#RomanticLove">
+        <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <skos:inScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#SternbergTypology"/>
+        <skos:prefLabel xml:lang="ko">낭만적 사랑</skos:prefLabel>
+        <skos:prefLabel xml:lang="en">Romantic Love</skos:prefLabel>
+        <skos:definition xml:lang="ko">열정+친밀감은 있으나 헌신이 없는 사랑. Sternberg(1986).</skos:definition>
+        <skos:related rdf:resource="http://www.eiloppang.com/ontology/MLove#Intimacy"/>
+        <skos:related rdf:resource="http://www.eiloppang.com/ontology/MLove#Passion"/>
+    </owl:NamedIndividual>
+
+    <!-- (B) 해석자 다원성을 위한 가상의 두 번째 판단자 -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Critic_Hypothetical">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Character"/>
+        <rdfs:label xml:lang="ko">가상 평론가 (시범용)</rdfs:label>
+        <rdfs:comment xml:lang="ko">해석자 다원성을 시연하기 위한 가상의 두 번째 판단자. 같은 Rick→Ilsa 관계를 Gayeon과 다르게 해석하는 대조군 역할. 실제 인물이 아니라 '다른 해석이 공존 가능함'을 보여주기 위한 자리표시자다. 외부 LOD 매핑 없음(프로젝트 내부 구성물로 대응 외부 자원이 존재하지 않음, §8).</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- 순수 관계 노드: 유형을 직접 달지 않고, 판단(Judgment)으로 분리 -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#LoveRel_Rick_Ilsa">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveRelationship"/>
+        <hasSubject rdf:resource="http://www.eiloppang.com/ontology/MLove#Rick_Blaine"/>
+        <hasObject rdf:resource="http://www.eiloppang.com/ontology/MLove#Ilsa_Lund"/>
+        <hasRole rdf:resource="http://www.eiloppang.com/ontology/MLove#SelfSacrificingYielder"/>
+        <hasJudgment rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment_Rick_Ilsa"/>
+        <hasJudgment rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment_Rick_Ilsa_2"/>
+        <hasJudgment rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment_Rick_Ilsa_3"/>
+        <rdfs:comment xml:lang="ko">Rick→Ilsa 사랑 관계(사실). 구조적 역할(hasRole=SelfSacrificingYielder, 라스트신의 양보)은 해석이 아니므로 관계 노드에 둔다. 사랑 유형은 직접 부여하지 않고 세 개의 Judgment로 분리하여 이론·해석자 다원성(대조군)을 표현한다. 구조적 사실(역할) 1개 + 해석(판단) 3개를 함께 가진, 본 온톨로지에서 가장 풍부한 노드다.</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- J1: Lee 이론 + Gayeon → Agape (기존 판단과 동일) -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Judgment_Rick_Ilsa">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <judgesStyle rdf:resource="http://www.eiloppang.com/ontology/MLove#Agape"/>
+        <usesScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <judgedBy rdf:resource="http://www.eiloppang.com/ontology/MLove#Gayeon"/>
+        <hasDegree rdf:resource="http://www.eiloppang.com/ontology/MLove#Strong"/>
+        <rdfs:comment xml:lang="ko">Lee(1977) 이론으로 Gayeon이 내린 판단: Agape. 라스트신의 자기희생(LAS Agape 문항 37·39)에 근거. v1.0의 기본 판단(Agape)을 그대로 계승한 판단. [출처등급 1차: Lee(1977) 색상환 원전 + Hendrick &amp; Hendrick(1986) LAS 원전에 직접 근거.]</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- J2: 같은 Lee 이론인데 다른 해석자 → Mania (해석자 대조군 B) -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Judgment_Rick_Ilsa_2">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <judgesStyle rdf:resource="http://www.eiloppang.com/ontology/MLove#Mania"/>
+        <usesScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#LoveTypology"/>
+        <judgedBy rdf:resource="http://www.eiloppang.com/ontology/MLove#Critic_Hypothetical"/>
+        <hasDegree rdf:resource="http://www.eiloppang.com/ontology/MLove#Strong"/>
+        <rdfs:comment xml:lang="ko">[해석자 대조군] 같은 Lee 이론이지만 가상 평론가는 Mania로 판단. 근거: Rick이 Ilsa를 잊지 못해 술집에서 자기파괴적으로 집착하는 모습(LAS Mania 문항 29·33)을 강조하면 Mania 해석도 가능. J1(Agape)과 같은 이론·같은 관계인데 결론이 다르다 → 해석은 객관적 사실이 아님을 보여줌. [출처등급 해당 없음: 가설적 대조 판단(illustrative) — 실제 사료를 수반하지 않으며, 대조군 구조를 시연하기 위한 가상 평론가의 가정이다.]</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <!-- J3: 다른 이론(Sternberg) + 같은 Gayeon → Romantic Love (이론 대조군 A) -->
+    <owl:NamedIndividual rdf:about="http://www.eiloppang.com/ontology/MLove#Judgment_Rick_Ilsa_3">
+        <rdf:type rdf:resource="http://www.eiloppang.com/ontology/MLove#Judgment"/>
+        <judgesStyle rdf:resource="http://www.eiloppang.com/ontology/MLove#RomanticLove"/>
+        <usesScheme rdf:resource="http://www.eiloppang.com/ontology/MLove#SternbergTypology"/>
+        <judgedBy rdf:resource="http://www.eiloppang.com/ontology/MLove#Gayeon"/>
+        <hasDegree rdf:resource="http://www.eiloppang.com/ontology/MLove#Strong"/>
+        <rdfs:comment xml:lang="ko">[이론 대조군] 같은 Gayeon이지만 Sternberg 이론으로 보면 Romantic Love(열정+친밀감, 헌신 부재). 파리 시절의 강렬한 친밀·열정은 있었으나 전쟁·Victor로 인해 장기적 헌신으로 이어지지 못한 구조를 포착. J1(Lee→Agape)과 같은 해석자·같은 관계인데 이론이 다르면 분류도 다르다 → 분류는 이론(렌즈)에 의존함을 보여줌. [출처등급 1차: Sternberg(1986) 삼각형 이론 원전에 직접 근거.]</rdfs:comment>
+    </owl:NamedIndividual>
+
+</rdf:RDF>
